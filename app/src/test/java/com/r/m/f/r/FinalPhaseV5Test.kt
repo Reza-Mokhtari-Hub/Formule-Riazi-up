@@ -256,22 +256,38 @@ class FinalPhaseV5Test {
     // -------------------------------------------------------------------------
     @Test
     fun primeGameWrongAnswerDeductsTwoPointsAndClampsAtZero() {
+        assertEquals(1, PrimeQuizEngine.CORRECT_ANSWER_POINTS)
+        assertEquals(2, PrimeQuizEngine.WRONG_ANSWER_PENALTY)
+        assertEquals(60, PrimeQuizEngine.GAME_DURATION_SECONDS)
+
         val rng = Random(7)
         var state = PrimeQuizEngine.startNewGame(rng)
-        // Win 5 times -> score = 5
-        repeat(5) {
+        // Win 5 times -> score = 5 (+1 each), and verify duplicate correct submission on same questionId does not double-add
+        val q1Id = state.currentQuestionId
+        val q1Prime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
+        state = PrimeQuizEngine.submitAnswer(state, q1Id, q1Prime, rng)
+        assertEquals(1, state.score)
+        val afterDupCorrect = PrimeQuizEngine.submitAnswer(state, q1Id, q1Prime, rng)
+        assertEquals(1, afterDupCorrect.score)
+        assertEquals(1, afterDupCorrect.totalQuestions)
+
+        repeat(4) {
             val isPrime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
             state = PrimeQuizEngine.submitAnswer(state, state.currentQuestionId, isPrime, rng)
         }
         assertEquals(5, state.score)
 
-        // One wrong -> score = 3
-        var isPrime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
-        state = PrimeQuizEngine.submitAnswer(state, state.currentQuestionId, !isPrime, rng)
+        // One wrong -> score = 3 (-2), and duplicate wrong submission on same questionId must NOT subtract -2 again
+        val wrongQId = state.currentQuestionId
+        val wrongQPrime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
+        state = PrimeQuizEngine.submitAnswer(state, wrongQId, !wrongQPrime, rng)
         assertEquals(3, state.score)
+        val afterDupWrong = PrimeQuizEngine.submitAnswer(state, wrongQId, !wrongQPrime, rng)
+        assertEquals(3, afterDupWrong.score)
+        assertEquals(6, afterDupWrong.totalQuestions)
 
         // Second wrong -> score = 1
-        isPrime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
+        var isPrime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
         state = PrimeQuizEngine.submitAnswer(state, state.currentQuestionId, !isPrime, rng)
         assertEquals(1, state.score)
 
@@ -281,6 +297,14 @@ class FinalPhaseV5Test {
         assertEquals(0, state.score)
         assertEquals(5, state.correctCount)
         assertEquals(8, state.totalQuestions)
+
+        // Restarting game resets score, counts, timer, and feedback cleanly
+        val restarted = PrimeQuizEngine.startNewGame(rng)
+        assertEquals(0, restarted.score)
+        assertEquals(0, restarted.totalQuestions)
+        assertEquals(0, restarted.correctCount)
+        assertEquals(60, restarted.remainingSeconds)
+        assertEquals(null, restarted.lastFeedback)
     }
 
     // -------------------------------------------------------------------------

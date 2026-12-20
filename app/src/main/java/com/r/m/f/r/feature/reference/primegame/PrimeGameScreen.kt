@@ -155,10 +155,10 @@ fun PrimeGameScreen(
 
                         GamePhase.PLAYING -> PlayingSection(
                             state = gameState,
-                            onAnswer = { chosenPrime ->
+                            onAnswer = { questionId, chosenPrime ->
                                 gameState = PrimeQuizEngine.submitAnswer(
                                     state = gameState,
-                                    questionId = gameState.currentQuestionId,
+                                    questionId = questionId,
                                     chosenPrime = chosenPrime
                                 )
                             },
@@ -259,7 +259,7 @@ private fun ReadyCard(
 @Composable
 private fun PlayingSection(
     state: PrimeGameState,
-    onAnswer: (Boolean) -> Unit,
+    onAnswer: (Int, Boolean) -> Unit,
     onPause: () -> Unit,
     onRestart: () -> Unit
 ) {
@@ -347,7 +347,7 @@ private fun PlayingSection(
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             Button(
-                onClick = { onAnswer(true) },
+                onClick = { onAnswer(state.currentQuestionId, true) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = semantic.success,
                     contentColor = semantic.onSuccess
@@ -365,7 +365,7 @@ private fun PlayingSection(
             }
 
             FilledTonalButton(
-                onClick = { onAnswer(false) },
+                onClick = { onAnswer(state.currentQuestionId, false) },
                 shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .weight(1f)

@@ -9,7 +9,27 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+/app/build/
+**/build/
+/.build-outputs/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+
+# Keystores and signing credentials
+*.keystore
+*.keystore.base64
+*.jks
+*.p12
+*.pfx
+debug.keystore
+debug.keystore.base64
+key.properties
+keystore.properties
+.env
