@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
+		<!-- theme customizations -->
+		<item name="android:colorPrimary">#FF2774</item>
+		<item name="android:textColorPrimary">#ffffff</item>
+		<!-- darker variant for the status bar and contextual app bars -->
+		<item name="android:colorPrimaryDark">#F8769B</item>
+		<!-- theme UI controls like checkboxes and text fields -->
+		<item name="android:colorAccent">#FCE4EC</item>
+		<item name="android:navigationBarColor">#F66A9C</item>
+	</style>
+	<style name="TableCellBase">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:padding">16dp</item>
+		<item name="android:gravity">center</item>
+	</style>
+
+	<style name="TableHeaderText" parent="TableCellBase">
+		<item name="android:textAppearance">?android:textAppearanceMedium</item>
+		<item name="android:textColor">@android:color/white</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+
+	<style name="TableDataText" parent="TableCellBase">
+		<item name="android:textAppearance">?android:textAppearanceSmall</item>
+		<item name="android:textColor">#424242</item>
+	</style>
+
+	<style name="TableDataText.ShapeName">
+		<item name="android:textColor">#D84315</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+
+	<style name="TableDataText.Muted">
+		<item name="android:textColor">#9E9E9E</item>
+	</style>
+	<style name="RuleCard" parent="Widget.MaterialComponents.CardView">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginStart">16dp</item>
+		<item name="android:layout_marginEnd">16dp</item>
+		<item name="android:layout_marginTop">12dp</item>
+
+	</style>
+
+	<style name="RuleCardContent">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:padding">16dp</item>
+		<item name="android:gravity">center_vertical</item>
+	</style>
+
+	<style name="RuleNumber">
+		<item name="android:layout_width">40dp</item>
+		<item name="android:layout_height">40dp</item>
+		<item name="android:background">@drawable/circle_background</item>
+		<item name="android:textColor">@android:color/white</item>
+		<item name="android:textSize">18sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:gravity">center</item>
+	</style>
+
+	<style name="RuleText">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:layout_marginStart">16dp</item>
+		<item name="android:textColor">?android:attr/textColorPrimary</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:lineSpacingExtra">4dp</item>
+	</style>
+
+	<style name="SubHeaderText">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginTop">24dp</item>
+		<item name="android:layout_marginStart">18dp</item>
+		<item name="android:layout_marginBottom">8dp</item>
+		<item name="android:textSize">20sp</item>
+		<item name="android:textColor">#00838F</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+	<style name="UnitCard" parent="Widget.MaterialComponents.CardView">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_marginStart">16dp</item>
+		<item name="android:layout_marginEnd">16dp</item>
+		<item name="android:layout_marginTop">16dp</item>
+	</style>
+
+	<style name="UnitCardContent">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:orientation">vertical</item>
+		<item name="android:padding">16dp</item>
+	</style>
+
+	<style name="UnitCardTitle">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textSize">22sp</item>
+		<item name="android:textColor">#212121</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+
+	<style name="Divider">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">1dp</item>
+		<item name="android:background">#EEEEEE</item>
+		<item name="android:layout_marginTop">12dp</item>
+		<item name="android:layout_marginBottom">12dp</item>
+	</style>
+	<style name="TableHeader">
+		<item name="android:padding">16dp</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:textColor">#5D4037</item>
+		<item name="android:gravity">center</item>
+	</style>
+
+	<style name="TableCategoryCell">
+		<item name="android:padding">16dp</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:textColor">?android:attr/textColorPrimary</item>
+		<item name="android:gravity">center</item>
+	</style>
+
+	<style name="TableUnitsCell">
+		<item name="android:padding">16dp</item>
+		<item name="android:textSize">15sp</item>
+		<item name="android:textColor">?android:attr/textColorSecondary</item>
+		<item name="android:lineSpacingExtra">6dp</item>
+	</style>
+	<style name="UnitChip" parent="Widget.MaterialComponents.Chip.Entry">
+		<item name="chipBackgroundColor">#FFF9C4</item>
+		<item name="android:textColor">#5D4037</item>
+	</style>
+	<style name="CustomButton"><item name="android:textSize">9.0pt</item><item name="android:typeface">normal</item><item name="android:textColor">#ffffffff</item><item name="android:background">#ff4d90fe</item><item name="android:paddingLeft">7.0dip</item><item name="android:paddingRight">7.0dip</item><item name="android:layout_width">wrap_content</item><item name="android:layout_height">40.0dip</item></style>
+</resources>

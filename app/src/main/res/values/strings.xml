@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="versionName">4.0</string>
+        <string name="app_logo_description">توضیحات لوگوی برنامه</string>
+        <string name="math_formula">فرمول ریاضی</string>
+        <string name="target_audience">مناسب برای دانش آموزان متوسطه اول و دبستان</string>
+
+    <string name="app_name">فرمول ریاضی</string>
+    <string name="action_search">جستجو</string>
+    <string name="search_hint">جستجو در فرمول‌ها...</string>
+    <string name="about_title">درباره برنامه</string>
+    <string name="about_message">این برنامه شامل تمامی فرمول‌های ریاضی مورد نیاز شماست.\nطراح: رضا مختاری</string>
+    <string name="ok">باشه</string>
+    <string name="exit_title">خروج</string>
+    <string name="exit_message">آیا می‌خواهید از برنامه خارج شوید؟</string>
+    <string name="yes">بله</string>
+    <string name="no">خیر</string>
+    <string name="about_us">درباره ما</string>
+    <string name="home_subtitle">مرجع و ابزارهای آموزشی ریاضی</string>
+    <string name="home_search_placeholder">جستجو در بخش‌های آموزشی...</string>
+    <string name="home_clear_search">پاک کردن جستجو</string>
+    <string name="home_empty_title">بخشی پیدا نشد</string>
+    <string name="home_empty_message">عبارت دیگری را امتحان کنید یا جستجو را پاک کنید.</string>
+    <string name="home_section_count_format">%1$s بخش آموزشی</string>
+    <string name="home_search_results_format">%1$s نتیجه یافت شد</string>
+    <string name="about_version_label">نسخه:</string>
+    <string name="open_section_description">باز کردن بخش %1$s</string>
+    <string name="section_launch_error">باز کردن این بخش ممکن نشد.</string>
+    <string name="search_icon_description">جستجو</string>
+    <string name="navigate_back">بازگشت</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_theme_title">ظاهر برنامه</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تاریک</string>
+    <string name="theme_system">مطابق تنظیمات گوشی</string>
+    <string name="settings_font_title">اندازه متن</string>
+    <string name="settings_font_preview_label">پیش‌نمایش زنده:</string>
+    <string name="settings_font_preview_sample">یادگیری ریاضی با شکل و مثال ساده‌تر است.</string>
+    <string name="font_small">کوچک</string>
+    <string name="font_normal">معمولی</string>
+    <string name="font_large">بزرگ</string>
+    <string name="font_extra_large">خیلی بزرگ</string>
+    <string name="settings_numbers_title">شکل ارقام</string>
+    <string name="numbers_persian">ارقام فارسی</string>
+    <string name="numbers_english">ارقام انگلیسی</string>
+    <string name="settings_other_title">درباره و بازنشانی</string>
+    <string name="settings_developer_label">طراح: رضا مختاری</string>
+    <string name="settings_reset_defaults">بازگردانی تنظیمات پیش‌فرض</string>
+    <string name="settings_reset_confirm_title">بازگردانی تنظیمات</string>
+    <string name="settings_reset_confirm_message">آیا می‌خواهید همه تنظیمات به حالت پیش‌فرض بازگردد؟</string>
+    <string name="home_new_sections_heading">بخش‌های آموزشی جدید</string>
+    <string name="home_new_badge">جدید</string>
+</resources>

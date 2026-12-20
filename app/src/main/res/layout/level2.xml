@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F8F9FA">
+
+    <include layout="@layout/layout_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۲" android:backgroundTint="#FF5252" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۲ بخش‌پذیر است که یکان آن زوج باشد (۰, ۲, ۴, ۶, ۸)." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۳" android:backgroundTint="#FF4081" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۳ بخش‌پذیر است که مجموع رقم‌هایش بر ۳ بخش‌پذیر باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۴" android:backgroundTint="#7C4DFF" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۴ بخش‌پذیر است که دو رقم سمت راست آن صفر یا بر ۴ بخش‌پذیر باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۵" android:backgroundTint="#536DFE" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۵ بخش‌پذیر است که یکان آن ۰ یا ۵ باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۶" android:backgroundTint="#448AFF" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۶ بخش‌پذیر است که هم بر ۲ و هم بر ۳ بخش‌پذیر باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۹" android:backgroundTint="#40C4FF" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۹ بخش‌پذیر است که مجموع رقم‌هایش بر ۹ بخش‌پذیر باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۱۰" android:backgroundTint="#18FFFF" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۱۰ بخش‌پذیر است که یکان آن صفر باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/RuleCard" app:cardElevation="2dp" app:cardCornerRadius="12dp">
+                <LinearLayout style="@style/RuleCardContent">
+                    <TextView style="@style/RuleNumber" android:text="۱۵" android:backgroundTint="#64FFDA" />
+                    <TextView style="@style/RuleText" android:text="عددی بر ۱۵ بخش‌پذیر است که هم بر ۳ و هم بر ۵ بخش‌پذیر باشد." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

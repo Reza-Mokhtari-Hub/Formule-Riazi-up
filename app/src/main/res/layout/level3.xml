@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F8F9FA"
+    tools:context=".level3">
+
+    <include layout="@layout/layout_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="#E0E0E0"
+                app:strokeWidth="1dp">
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TableLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="8dp">
+
+                        <TableRow android:background="#FFF9C4">
+                            <TextView style="@style/TableHeaderText" android:text="کمیّت" android:textColor="#5D4037"/>
+                            <TextView style="@style/TableHeaderText" android:text="واحدها (از کوچک به بزرگ)" android:textColor="#5D4037"/>
+                        </TableRow>
+
+                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                            <TextView style="@style/TableDataText.ShapeName" android:text="طول" />
+                            <TextView style="@style/TableDataText" android:text="نانومتر • میکرون • میلی‌متر • سانتی‌متر • متر • کیلومتر" />
+                        </TableRow>
+
+                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+
+                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                            <TextView style="@style/TableDataText.ShapeName" android:text="زمان" />
+                            <TextView style="@style/TableDataText" android:text="ثانیه • دقیقه • ساعت • روز • هفته • ماه • سال" />
+                        </TableRow>
+
+                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+
+                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                            <TextView style="@style/TableDataText.ShapeName" android:text="جرم" />
+                            <TextView style="@style/TableDataText" android:text="میلی‌گرم • گرم • کیلوگرم • تن" />
+                        </TableRow>
+
+                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+
+                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                            <TextView style="@style/TableDataText.ShapeName" android:text="سطح" />
+                            <TextView style="@style/TableDataText" android:text="میلی‌متر مربع • سانتی‌متر مربع • متر مربع • هکتار" />
+                        </TableRow>
+
+                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+
+                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                            <TextView style="@style/TableDataText.ShapeName" android:text="زاویه" />
+                            <TextView style="@style/TableDataText" android:text="درجه • گراد • رادیان" />
+                        </TableRow>
+
+                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+
+                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                            <TextView style="@style/TableDataText.ShapeName" android:text="حجم" />
+                            <TextView style="@style/TableDataText" android:text="سی‌سی • لیتر • متر مکعب" />
+                        </TableRow>
+
+                    </TableLayout>
+
+                </HorizontalScrollView>
+
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
