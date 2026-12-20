@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Premium Pink Educational Material 3 — Dark semantic tokens (single source of truth matching Color.kt) -->
+    <color name="app_primary">#FF8FB7</color>
+    <color name="app_on_primary">#4D1029</color>
+    <color name="app_primary_container">#702A46</color>
+    <color name="app_on_primary_container">#FFD9E5</color>
+    <color name="app_primary_text">#FF8FB7</color>
+
+    <color name="app_secondary">#FFD180</color>
+    <color name="app_on_secondary">#422900</color>
+    <color name="app_secondary_container">#5B411B</color>
+    <color name="app_on_secondary_container">#FFE6BF</color>
+    <color name="app_secondary_text">#FFD180</color>
+
+    <color name="app_tertiary">#E5A8CC</color>
+    <color name="app_on_tertiary">#431432</color>
+    <color name="app_tertiary_container">#572845</color>
+    <color name="app_on_tertiary_container">#F5D7E8</color>
+
+    <color name="app_background">#181116</color>
+    <color name="app_on_background">#F6EAF0</color>
+    <color name="app_surface">#21171D</color>
+    <color name="app_on_surface">#F6EAF0</color>
+    <color name="app_surface_variant">#45323C</color>
+    <color name="app_on_surface_variant">#D0BFC8</color>
+
+    <color name="app_surface_container_lowest">#140D11</color>
+    <color name="app_surface_container_low">#1D141A</color>
+    <color name="app_surface_container">#2C2027</color>
+    <color name="app_surface_container_high">#352730</color>
+    <color name="app_surface_container_highest">#41313A</color>
+
+    <color name="app_outline">#B49AA6</color>
+    <color name="app_outline_variant">#59414C</color>
+    <color name="app_divider">#49353F</color>
+    <color name="app_ripple">#33FF8FB7</color>
+
+    <color name="app_success">#81D6A0</color>
+    <color name="app_on_success">#102A18</color>
+    <color name="app_success_container">#1D472C</color>
+    <color name="app_on_success_container">#D6F5E1</color>
+
+    <color name="app_error">#FFB4AB</color>
+    <color name="app_on_error">#690005</color>
+    <color name="app_error_container">#691D1C</color>
+    <color name="app_on_error_container">#FFDAD6</color>
+
+    <color name="app_info">#7AD7E6</color>
+    <color name="app_on_info">#00343D</color>
+    <color name="app_info_container">#16444C</color>
+    <color name="app_on_info_container">#D5EFF3</color>
+
+    <!-- Toolbar & Splash surfaces -->
+    <color name="app_toolbar_bg">#21171D</color>
+    <color name="app_toolbar_fg">#F6EAF0</color>
+    <color name="app_toolbar_accent">#FF8FB7</color>
+    <color name="app_splash_start">#2A101E</color>
+    <color name="app_splash_end">#4A1530</color>
+    <color name="app_splash_fg">#F6EAF0</color>
+
+    <!-- Harmonious dark educational badge families (WCAG AA verified >= 6.8:1) -->
+    <color name="badge_rose_bg">#542038</color>
+    <color name="badge_rose_fg">#FFA3C4</color>
+    <color name="badge_plum_bg">#48223C</color>
+    <color name="badge_plum_fg">#E8B0D6</color>
+    <color name="badge_coral_bg">#53232A</color>
+    <color name="badge_coral_fg">#FFADB4</color>
+    <color name="badge_amber_bg">#4E3816</color>
+    <color name="badge_amber_fg">#FFD791</color>
+    <color name="badge_teal_bg">#1A4147</color>
+    <color name="badge_teal_fg">#8CD9E2</color>
+
+    <color name="background_color">@color/app_background</color>
+</resources>

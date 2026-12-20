@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/level16x"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F8F9FA">
+    android:background="@color/app_background"
+    android:orientation="vertical">
 
     <include layout="@layout/layout_toolbar" />
 
@@ -20,19 +19,18 @@
             android:padding="16dp">
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.FormulaRiazi.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="20dp">
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.FormulaRiazi.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="معادله (مثال: 2*a + 3*b - c)">
@@ -41,70 +39,78 @@
                             android:id="@+id/equation"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="text" />
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:inputType="text"
+                            android:textColor="@color/app_on_surface"
+                            android:textDirection="ltr" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.FormulaRiazi.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="14dp"
                         android:hint="مقدار متغیرها (مثال: a=1,b=5,c=4)">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/variables"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="text" />
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:inputType="text"
+                            android:textColor="@color/app_on_surface"
+                            android:textDirection="ltr" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/ok_btn"
+                        style="@style/Widget.FormulaRiazi.Button.Primary"
                         android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:layout_marginTop="24dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
                         android:text="محاسبه کن"
-                        android:textSize="18sp"
-                        app:cornerRadius="12dp"
-                        android:backgroundTint="#009688" />
+                        android:textSize="16sp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#EEEEEE"
-                        android:layout_marginTop="24dp"
-                        android:layout_marginBottom="24dp" />
+                        android:layout_marginTop="20dp"
+                        android:layout_marginBottom="16dp"
+                        android:background="@color/app_divider" />
 
                     <TextView
+                        style="@style/MathLabelText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="نتیجه نهایی:"
-                        android:textColor="#757575"
-                        android:textSize="14sp" />
+                        android:text="نتیجه نهایی:" />
 
                     <TextView
                         android:id="@+id/txtView"
-                        android:layout_width="wrap_content"
+                        style="@style/MathResultText"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center"
                         android:layout_marginTop="8dp"
                         android:text="—"
-                        android:textColor="#212121"
-                        android:textSize="32sp"
-                        android:textStyle="bold" />
+                        android:textSize="28sp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.FormulaRiazi.Card.Info"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="راهنما:\n• بین متغیر و عدد علامت * بگذارید (مثلاً 2*a)\n• متغیرها را با کاما جدا کنید (a=1,b=2)\n• از پرانتز هم می‌توانید استفاده کنید"
-                android:textColor="#757575"
-                android:textSize="14sp"
-                android:lineSpacingExtra="4dp" />
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/MathExplanationText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:padding="16dp"
+                    android:text="راهنما:\n• بین متغیر و عدد علامت * بگذارید (مثلاً 2*a)\n• متغیرها را با کاما جدا کنید (a=1,b=2)\n• از پرانتز هم می‌توانید استفاده کنید" />
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </ScrollView>

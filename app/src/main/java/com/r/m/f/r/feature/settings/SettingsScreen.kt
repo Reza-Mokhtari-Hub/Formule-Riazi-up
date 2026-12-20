@@ -134,12 +134,13 @@ fun SettingsScreen(
                     ) {
                         Surface(
                             shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
                                 modifier = Modifier.padding(Spacing.sm),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
                                     text = stringResource(R.string.settings_font_preview_label),
@@ -151,7 +152,11 @@ fun SettingsScreen(
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
-                                FormulaContainer(expression = "3/4 + 1/2 = 5/4")
+                                FormulaContainer(
+                                    expression = "3/4 + 1/2 = 5/4",
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
 

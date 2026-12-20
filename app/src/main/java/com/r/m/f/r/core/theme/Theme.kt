@@ -1,16 +1,21 @@
 package com.r.m.f.r.core.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.view.WindowCompat
 import com.r.m.f.r.core.settings.AppSettings
 import com.r.m.f.r.core.settings.NumberStyle
 import com.r.m.f.r.core.settings.ThemeMode
@@ -24,10 +29,10 @@ private val LightColorScheme = lightColorScheme(
     onSecondary = AmberOnSecondaryLight,
     secondaryContainer = AmberSecondaryContainerLight,
     onSecondaryContainer = AmberOnSecondaryContainerLight,
-    tertiary = AquaTertiaryLight,
-    onTertiary = AquaOnTertiaryLight,
-    tertiaryContainer = AquaTertiaryContainerLight,
-    onTertiaryContainer = AquaOnTertiaryContainerLight,
+    tertiary = PlumTertiaryLight,
+    onTertiary = PlumOnTertiaryLight,
+    tertiaryContainer = PlumTertiaryContainerLight,
+    onTertiaryContainer = PlumOnTertiaryContainerLight,
     background = BackgroundLight,
     onBackground = OnBackgroundLight,
     surface = SurfaceLight,
@@ -56,10 +61,10 @@ private val DarkColorScheme = darkColorScheme(
     onSecondary = AmberOnSecondaryDark,
     secondaryContainer = AmberSecondaryContainerDark,
     onSecondaryContainer = AmberOnSecondaryContainerDark,
-    tertiary = AquaTertiaryDark,
-    onTertiary = AquaOnTertiaryDark,
-    tertiaryContainer = AquaTertiaryContainerDark,
-    onTertiaryContainer = AquaOnTertiaryContainerDark,
+    tertiary = PlumTertiaryDark,
+    onTertiary = PlumOnTertiaryDark,
+    tertiaryContainer = PlumTertiaryContainerDark,
+    onTertiaryContainer = PlumOnTertiaryContainerDark,
     background = BackgroundDark,
     onBackground = OnBackgroundDark,
     surface = SurfaceDark,
@@ -80,6 +85,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
+val LocalSemanticColors = staticCompositionLocalOf { LightSemanticColors }
 val LocalAppSettings = staticCompositionLocalOf { AppSettings() }
 val LocalNumberStyle = staticCompositionLocalOf { NumberStyle.PERSIAN }
 
@@ -94,17 +100,31 @@ fun FormulaRiaziTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            @Suppress("DEPRECATION")
+            window.statusBarColor = colorScheme.background.toArgb()
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = colorScheme.background.toArgb()
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+
     val baseDensity = LocalDensity.current
     val scaledDensity = Density(
         density = baseDensity.density,
         fontScale = (baseDensity.fontScale * appSettings.fontScale.factor).coerceIn(0.70f, 2.60f)
     )
 
-    // Enforce Persian RTL UI direction across Compose screens while allowing MathText to opt into LTR.
-    // Multiply Density.fontScale so system accessibility font scaling is ALWAYS preserved.
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalIsDarkTheme provides darkTheme,
+        LocalSemanticColors provides semanticColors,
         LocalAppSettings provides appSettings,
         LocalNumberStyle provides appSettings.numberStyle,
         LocalDensity provides scaledDensity

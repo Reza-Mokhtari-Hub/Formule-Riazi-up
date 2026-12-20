@@ -62,23 +62,27 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupCategories() {
         categories = new ArrayList<>();
-        // استفاده از رنگ‌های متنوع برای بخش‌های مختلف
-        categories.add(new Category("فرمول انواع شکل", R.drawable.ic_launcher_foreground, Color.parseColor("#42A5F5"), level1.class));
-        categories.add(new Category("قانون بخش پذیری", R.drawable.ic_launcher_foreground, Color.parseColor("#00838F"), level2.class));
-        categories.add(new Category("واحد های اندازه گیری", R.drawable.ic_launcher_foreground, Color.parseColor("#FBC02D"), level3.class));
-        categories.add(new Category("قدرمطلق", R.drawable.ic_launcher_foreground, Color.parseColor("#E57373"), level4.class));
-        categories.add(new Category("اعداد مرکب", R.drawable.ic_launcher_foreground, Color.parseColor("#4CAF50"), level5.class));
-        categories.add(new Category("اعداد اول", R.drawable.ic_launcher_foreground, Color.parseColor("#00BCD4"), level6.class));
-        categories.add(new Category("شمارنده", R.drawable.ic_launcher_foreground, Color.parseColor("#2E7D32"), level7.class));
-        categories.add(new Category("ب.م.م و ک.م.م", R.drawable.ic_launcher_foreground, Color.parseColor("#0097A7"), level8.class));
-        categories.add(new Category("گسترده نویس", R.drawable.ic_launcher_foreground, Color.parseColor("#00C853"), level9.class));
-        categories.add(new Category("اول یا مرکب", R.drawable.ic_launcher_foreground, Color.parseColor("#FF9800"), level10.class));
-        categories.add(new Category("مشخصات اشکال", R.drawable.ic_launcher_foreground, Color.parseColor("#795548"), level11.class));
-        categories.add(new Category("تجزیه اعداد", R.drawable.ic_launcher_foreground, Color.parseColor("#00BCD4"), level12.class));
-        categories.add(new Category("بزرگ و کوچک", R.drawable.ic_launcher_foreground, Color.parseColor("#8BC34A"), level13.class));
-        categories.add(new Category("اول یا مرکب (بازی)", R.drawable.ic_launcher_foreground, Color.parseColor("#F44336"), level14.class));
-        categories.add(new Category("نماد علمی", R.drawable.ic_launcher_foreground, Color.parseColor("#E040FB"), level15.class));
-        categories.add(new Category("محاسبه گر جبری", R.drawable.ic_launcher_foreground, Color.parseColor("#009688"), level16.class));
+        int rose = androidx.core.content.ContextCompat.getColor(this, R.color.badge_rose_fg);
+        int plum = androidx.core.content.ContextCompat.getColor(this, R.color.badge_plum_fg);
+        int coral = androidx.core.content.ContextCompat.getColor(this, R.color.badge_coral_fg);
+        int amber = androidx.core.content.ContextCompat.getColor(this, R.color.badge_amber_fg);
+        int teal = androidx.core.content.ContextCompat.getColor(this, R.color.badge_teal_fg);
+        categories.add(new Category("فرمول انواع شکل", R.drawable.ic_launcher_foreground, rose, level1.class));
+        categories.add(new Category("قانون بخش پذیری", R.drawable.ic_launcher_foreground, plum, level2.class));
+        categories.add(new Category("واحد های اندازه گیری", R.drawable.ic_launcher_foreground, amber, level3.class));
+        categories.add(new Category("قدرمطلق", R.drawable.ic_launcher_foreground, coral, level4.class));
+        categories.add(new Category("اعداد مرکب", R.drawable.ic_launcher_foreground, teal, level5.class));
+        categories.add(new Category("اعداد اول", R.drawable.ic_launcher_foreground, rose, level6.class));
+        categories.add(new Category("شمارنده", R.drawable.ic_launcher_foreground, plum, level7.class));
+        categories.add(new Category("ب.م.م و ک.م.م", R.drawable.ic_launcher_foreground, teal, level8.class));
+        categories.add(new Category("گسترده نویس", R.drawable.ic_launcher_foreground, amber, level9.class));
+        categories.add(new Category("اول یا مرکب", R.drawable.ic_launcher_foreground, coral, level10.class));
+        categories.add(new Category("مشخصات اشکال", R.drawable.ic_launcher_foreground, plum, level11.class));
+        categories.add(new Category("تجزیه اعداد", R.drawable.ic_launcher_foreground, teal, level12.class));
+        categories.add(new Category("بزرگ و کوچک", R.drawable.ic_launcher_foreground, amber, level13.class));
+        categories.add(new Category("اول یا مرکب (بازی)", R.drawable.ic_launcher_foreground, rose, level14.class));
+        categories.add(new Category("نماد علمی", R.drawable.ic_launcher_foreground, plum, level15.class));
+        categories.add(new Category("محاسبه گر جبری", R.drawable.ic_launcher_foreground, coral, level16.class));
     }
 
     private void setupRecyclerView() {

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.FormulaRiazi.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="4dp"
-    app:rippleColor="#20000000">
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp"
+    app:rippleColor="@color/app_ripple">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,18 +18,20 @@
 
         <ImageView
             android:id="@+id/categoryIcon"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:layout_marginBottom="12dp"
+            android:contentDescription="@null"
             android:src="@drawable/ic_launcher_foreground" />
 
         <TextView
             android:id="@+id/categoryTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/vazirmatn"
             android:gravity="center"
-            android:textColor="#333333"
-            android:textSize="18sp"
+            android:textColor="@color/app_on_surface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
     </LinearLayout>

@@ -4,8 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
     android:orientation="vertical"
-    android:background="#F8F9FA"
     tools:context=".level1">
 
     <include layout="@layout/layout_toolbar" />
@@ -21,81 +21,79 @@
             android:padding="16dp">
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.FormulaRiazi.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
-                app:strokeColor="#E0E0E0"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:scrollbars="horizontal">
 
                     <TableLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="8dp">
+                        android:padding="4dp">
 
-                        <TableRow android:background="#F0F4F8">
-                            <TextView style="@style/TableHeaderText" android:text="نام شکل" android:textColor="#2C3E50"/>
-                            <TextView style="@style/TableHeaderText" android:text="محیط" android:textColor="#2C3E50"/>
-                            <TextView style="@style/TableHeaderText" android:text="مساحت" android:textColor="#2C3E50"/>
-                            <TextView style="@style/TableHeaderText" android:text="حجم" android:textColor="#2C3E50"/>
+                        <TableRow android:background="@color/app_primary_container">
+                            <TextView style="@style/TableHeaderText" android:text="نام شکل" />
+                            <TextView style="@style/TableHeaderText" android:text="محیط" />
+                            <TextView style="@style/TableHeaderText" android:text="مساحت" />
+                            <TextView style="@style/TableHeaderText" android:text="حجم" />
                         </TableRow>
 
                         <!-- Circle -->
-                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                        <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
                             <TextView style="@style/TableDataText.ShapeName" android:text="دایره" />
                             <TextView style="@style/TableDataText" android:text="3.14 × قطر" />
                             <TextView style="@style/TableDataText" android:text="3.14 × شعاع²" />
                             <TextView style="@style/TableDataText.Muted" android:text="—" />
                         </TableRow>
 
-                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+                        <View android:layout_height="1dp" android:background="@color/app_divider" />
 
                         <!-- Triangle -->
-                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                        <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
                             <TextView style="@style/TableDataText.ShapeName" android:text="مثلث" />
                             <TextView style="@style/TableDataText" android:text="مجموع اضلاع" />
                             <TextView style="@style/TableDataText" android:text="(قاعده × ارتفاع) / 2" />
                             <TextView style="@style/TableDataText.Muted" android:text="—" />
                         </TableRow>
 
-                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+                        <View android:layout_height="1dp" android:background="@color/app_divider" />
 
                         <!-- Parallelogram -->
-                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                        <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
                             <TextView style="@style/TableDataText.ShapeName" android:text="متوازی‌الاضلاع" />
                             <TextView style="@style/TableDataText" android:text="مجموع اضلاع" />
                             <TextView style="@style/TableDataText" android:text="قاعده × ارتفاع" />
                             <TextView style="@style/TableDataText.Muted" android:text="—" />
                         </TableRow>
 
-                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+                        <View android:layout_height="1dp" android:background="@color/app_divider" />
 
                         <!-- Rectangle -->
-                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                        <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
                             <TextView style="@style/TableDataText.ShapeName" android:text="مستطیل" />
                             <TextView style="@style/TableDataText" android:text="2 × (طول + عرض)" />
                             <TextView style="@style/TableDataText" android:text="طول × عرض" />
                             <TextView style="@style/TableDataText.Muted" android:text="—" />
                         </TableRow>
 
-                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+                        <View android:layout_height="1dp" android:background="@color/app_divider" />
 
                         <!-- Rhombus -->
-                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                        <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
                             <TextView style="@style/TableDataText.ShapeName" android:text="لوزی" />
                             <TextView style="@style/TableDataText" android:text="4 × ضلع" />
                             <TextView style="@style/TableDataText" android:text="(قطر بزرگ × قطر کوچک) / 2" />
                             <TextView style="@style/TableDataText.Muted" android:text="—" />
                         </TableRow>
 
-                        <View android:layout_height="1dp" android:background="#EEEEEE" />
+                        <View android:layout_height="1dp" android:background="@color/app_divider" />
 
                         <!-- Sphere -->
-                        <TableRow android:paddingTop="8dp" android:paddingBottom="8dp">
+                        <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
                             <TextView style="@style/TableDataText.ShapeName" android:text="کره" />
                             <TextView style="@style/TableDataText.Muted" android:text="—" />
                             <TextView style="@style/TableDataText" android:text="4 × 3.14 × شعاع²" />
@@ -107,6 +105,21 @@
                 </HorizontalScrollView>
 
             </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.FormulaRiazi.Card.Info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    style="@style/MathExplanationText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:text="برای مشاهده‌ی تمام ستون‌های جدول، آن را به صورت افقی بکشید." />
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -1,28 +1,75 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.FormulaRiazi" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/primary_light</item>
-        <item name="colorOnPrimary">@color/onPrimary_light</item>
-        <item name="colorPrimaryContainer">@color/primaryContainer_light</item>
-        <item name="colorOnPrimaryContainer">@color/onPrimaryContainer_light</item>
-        <item name="colorSecondary">@color/secondary_light</item>
-        <item name="colorOnSecondary">@color/onSecondary_light</item>
-        <item name="colorSecondaryContainer">@color/secondaryContainer_light</item>
-        <item name="colorOnSecondaryContainer">@color/onSecondaryContainer_light</item>
-        <item name="android:colorBackground">@color/background_light</item>
-        <item name="colorSurface">@color/surface_light</item>
-        <item name="colorOnSurface">@color/onSurface_light</item>
-        <item name="android:statusBarColor">@color/primary_light</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <!-- Brand & accents -->
+        <item name="colorPrimary">@color/app_primary</item>
+        <item name="colorOnPrimary">@color/app_on_primary</item>
+        <item name="colorPrimaryContainer">@color/app_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/app_on_primary_container</item>
+
+        <item name="colorSecondary">@color/app_secondary</item>
+        <item name="colorOnSecondary">@color/app_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/app_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/app_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/app_tertiary</item>
+        <item name="colorOnTertiary">@color/app_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/app_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/app_on_tertiary_container</item>
+
+        <!-- Surfaces & outlines -->
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="android:windowBackground">@color/app_background</item>
+        <item name="colorOnBackground">@color/app_on_background</item>
+        <item name="colorSurface">@color/app_surface</item>
+        <item name="colorOnSurface">@color/app_on_surface</item>
+        <item name="colorSurfaceVariant">@color/app_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/app_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/app_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/app_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/app_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/app_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/app_surface_container_highest</item>
+        <item name="colorOutline">@color/app_outline</item>
+        <item name="colorOutlineVariant">@color/app_outline_variant</item>
+
+        <!-- Semantic error -->
+        <item name="colorError">@color/app_error</item>
+        <item name="colorOnError">@color/app_on_error</item>
+        <item name="colorErrorContainer">@color/app_error_container</item>
+        <item name="colorOnErrorContainer">@color/app_on_error_container</item>
+
+        <!-- Legacy Android text & control attributes for full XML compatibility -->
+        <item name="android:textColorPrimary">@color/app_on_surface</item>
+        <item name="android:textColorSecondary">@color/app_on_surface_variant</item>
+        <item name="android:textColorHint">@color/app_on_surface_variant</item>
+        <item name="colorControlActivated">@color/app_primary</item>
+        <item name="colorControlNormal">@color/app_on_surface_variant</item>
+        <item name="colorControlHighlight">@color/app_ripple</item>
+
+        <!-- Typography -->
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+
+        <!-- Default Material 3 component styles -->
+        <item name="materialCardViewStyle">@style/Widget.FormulaRiazi.Card</item>
+        <item name="materialButtonStyle">@style/Widget.FormulaRiazi.Button.Primary</item>
+        <item name="textInputStyle">@style/Widget.FormulaRiazi.TextInputLayout</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.FormulaRiazi.AlertDialog</item>
+
+        <!-- System bars -->
+        <item name="android:statusBarColor">@color/app_background</item>
+        <item name="android:navigationBarColor">@color/app_background</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
 
     <style name="ShapeAppearance.App.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
     <style name="ShapeAppearance.App.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>
-
 </resources>

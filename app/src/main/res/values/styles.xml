@@ -1,143 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
-		<!-- theme customizations -->
-		<item name="android:colorPrimary">#FF2774</item>
-		<item name="android:textColorPrimary">#ffffff</item>
-		<!-- darker variant for the status bar and contextual app bars -->
-		<item name="android:colorPrimaryDark">#F8769B</item>
-		<!-- theme UI controls like checkboxes and text fields -->
-		<item name="android:colorAccent">#FCE4EC</item>
-		<item name="android:navigationBarColor">#F66A9C</item>
-	</style>
-	<style name="TableCellBase">
-		<item name="android:layout_width">wrap_content</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:padding">16dp</item>
-		<item name="android:gravity">center</item>
-	</style>
+    <!-- Compatibility alias pointing to main Material 3 theme -->
+    <style name="AppTheme" parent="Theme.FormulaRiazi" />
 
-	<style name="TableHeaderText" parent="TableCellBase">
-		<item name="android:textAppearance">?android:textAppearanceMedium</item>
-		<item name="android:textColor">@android:color/white</item>
-		<item name="android:textStyle">bold</item>
-	</style>
+    <!-- Alert Dialog overlay for consistent dark/light contrast -->
+    <style name="ThemeOverlay.FormulaRiazi.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/app_surface</item>
+        <item name="colorOnSurface">@color/app_on_surface</item>
+        <item name="colorPrimary">@color/app_primary</item>
+        <item name="colorOnPrimary">@color/app_on_primary</item>
+        <item name="android:textColorPrimary">@color/app_on_surface</item>
+        <item name="android:textColorSecondary">@color/app_on_surface_variant</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
 
-	<style name="TableDataText" parent="TableCellBase">
-		<item name="android:textAppearance">?android:textAppearanceSmall</item>
-		<item name="android:textColor">#424242</item>
-	</style>
+    <!-- Core Material 3 component styles -->
+    <style name="Widget.FormulaRiazi.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/app_surface</item>
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="strokeColor">@color/app_outline_variant</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
 
-	<style name="TableDataText.ShapeName">
-		<item name="android:textColor">#D84315</item>
-		<item name="android:textStyle">bold</item>
-	</style>
+    <style name="Widget.FormulaRiazi.Card.Info" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/app_surface_container</item>
+        <item name="cardCornerRadius">14dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/app_outline_variant</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
 
-	<style name="TableDataText.Muted">
-		<item name="android:textColor">#9E9E9E</item>
-	</style>
-	<style name="RuleCard" parent="Widget.MaterialComponents.CardView">
-		<item name="android:layout_width">match_parent</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:layout_marginStart">16dp</item>
-		<item name="android:layout_marginEnd">16dp</item>
-		<item name="android:layout_marginTop">12dp</item>
+    <style name="Widget.FormulaRiazi.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/app_primary</item>
+        <item name="android:textColor">@color/app_on_primary</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
-	</style>
+    <style name="Widget.FormulaRiazi.Button.Secondary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/app_secondary</item>
+        <item name="android:textColor">@color/app_on_secondary</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
-	<style name="RuleCardContent">
-		<item name="android:layout_width">match_parent</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:orientation">horizontal</item>
-		<item name="android:padding">16dp</item>
-		<item name="android:gravity">center_vertical</item>
-	</style>
+    <style name="Widget.FormulaRiazi.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/app_primary</item>
+        <item name="boxBackgroundColor">@color/app_surface_container_lowest</item>
+        <item name="hintTextColor">@color/app_primary_text</item>
+        <item name="android:textColorHint">@color/app_on_surface_variant</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+    </style>
 
-	<style name="RuleNumber">
-		<item name="android:layout_width">40dp</item>
-		<item name="android:layout_height">40dp</item>
-		<item name="android:background">@drawable/circle_background</item>
-		<item name="android:textColor">@android:color/white</item>
-		<item name="android:textSize">18sp</item>
-		<item name="android:textStyle">bold</item>
-		<item name="android:gravity">center</item>
-	</style>
+    <!-- Reusable math & legacy result typography styles (100% theme-aware) -->
+    <style name="MathLabelText">
+        <item name="android:textColor">@color/app_on_surface_variant</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
 
-	<style name="RuleText">
-		<item name="android:layout_width">0dp</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:layout_weight">1</item>
-		<item name="android:layout_marginStart">16dp</item>
-		<item name="android:textColor">?android:attr/textColorPrimary</item>
-		<item name="android:textSize">16sp</item>
-		<item name="android:lineSpacingExtra">4dp</item>
-	</style>
+    <style name="MathResultText">
+        <item name="android:textColor">@color/app_on_primary_container</item>
+        <item name="android:background">@drawable/math_result_surface</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
 
-	<style name="SubHeaderText">
-		<item name="android:layout_width">wrap_content</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:layout_marginTop">24dp</item>
-		<item name="android:layout_marginStart">18dp</item>
-		<item name="android:layout_marginBottom">8dp</item>
-		<item name="android:textSize">20sp</item>
-		<item name="android:textColor">#00838F</item>
-		<item name="android:textStyle">bold</item>
-	</style>
-	<style name="UnitCard" parent="Widget.MaterialComponents.CardView">
-		<item name="android:layout_width">match_parent</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:layout_marginStart">16dp</item>
-		<item name="android:layout_marginEnd">16dp</item>
-		<item name="android:layout_marginTop">16dp</item>
-	</style>
+    <style name="MathExplanationText">
+        <item name="android:textColor">@color/app_on_surface_variant</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">5dp</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:gravity">center</item>
+    </style>
 
-	<style name="UnitCardContent">
-		<item name="android:layout_width">match_parent</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:orientation">vertical</item>
-		<item name="android:padding">16dp</item>
-	</style>
+    <!-- Table styles -->
+    <style name="TableCellBase">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
 
-	<style name="UnitCardTitle">
-		<item name="android:layout_width">wrap_content</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:textSize">22sp</item>
-		<item name="android:textColor">#212121</item>
-		<item name="android:textStyle">bold</item>
-	</style>
+    <style name="TableHeaderText" parent="TableCellBase">
+        <item name="android:textAppearance">?android:textAppearanceMedium</item>
+        <item name="android:textColor">@color/app_on_primary_container</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+    </style>
 
-	<style name="Divider">
-		<item name="android:layout_width">match_parent</item>
-		<item name="android:layout_height">1dp</item>
-		<item name="android:background">#EEEEEE</item>
-		<item name="android:layout_marginTop">12dp</item>
-		<item name="android:layout_marginBottom">12dp</item>
-	</style>
-	<style name="TableHeader">
-		<item name="android:padding">16dp</item>
-		<item name="android:textSize">16sp</item>
-		<item name="android:textStyle">bold</item>
-		<item name="android:textColor">#5D4037</item>
-		<item name="android:gravity">center</item>
-	</style>
+    <style name="TableDataText" parent="TableCellBase">
+        <item name="android:textAppearance">?android:textAppearanceSmall</item>
+        <item name="android:textColor">@color/app_on_surface</item>
+        <item name="android:textSize">14sp</item>
+    </style>
 
-	<style name="TableCategoryCell">
-		<item name="android:padding">16dp</item>
-		<item name="android:textSize">16sp</item>
-		<item name="android:textStyle">bold</item>
-		<item name="android:textColor">?android:attr/textColorPrimary</item>
-		<item name="android:gravity">center</item>
-	</style>
+    <style name="TableDataText.ShapeName">
+        <item name="android:textColor">@color/app_primary_text</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
-	<style name="TableUnitsCell">
-		<item name="android:padding">16dp</item>
-		<item name="android:textSize">15sp</item>
-		<item name="android:textColor">?android:attr/textColorSecondary</item>
-		<item name="android:lineSpacingExtra">6dp</item>
-	</style>
-	<style name="UnitChip" parent="Widget.MaterialComponents.Chip.Entry">
-		<item name="chipBackgroundColor">#FFF9C4</item>
-		<item name="android:textColor">#5D4037</item>
-	</style>
-	<style name="CustomButton"><item name="android:textSize">9.0pt</item><item name="android:typeface">normal</item><item name="android:textColor">#ffffffff</item><item name="android:background">#ff4d90fe</item><item name="android:paddingLeft">7.0dip</item><item name="android:paddingRight">7.0dip</item><item name="android:layout_width">wrap_content</item><item name="android:layout_height">40.0dip</item></style>
+    <style name="TableDataText.Muted">
+        <item name="android:textColor">@color/app_on_surface_variant</item>
+    </style>
+
+    <!-- Divisibility Rule cards -->
+    <style name="RuleCard" parent="Widget.FormulaRiazi.Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+    </style>
+
+    <style name="RuleCardContent">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="RuleNumber">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/circle_background</item>
+        <item name="android:textColor">@color/app_on_primary</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="RuleText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:textColor">@color/app_on_surface</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingExtra">5dp</item>
+    </style>
+
+    <style name="SubHeaderText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginStart">18dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/app_primary_text</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="UnitCard" parent="Widget.FormulaRiazi.Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+    </style>
+
+    <style name="UnitCardContent">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="UnitCardTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/app_on_surface</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Divider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/app_divider</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+    </style>
+
+    <style name="TableHeader">
+        <item name="android:padding">14dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/app_on_secondary_container</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="TableCategoryCell">
+        <item name="android:padding">14dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/app_on_surface</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="TableUnitsCell">
+        <item name="android:padding">14dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/app_on_surface_variant</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:lineSpacingExtra">6dp</item>
+    </style>
+
+    <style name="UnitChip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">@color/app_secondary_container</item>
+        <item name="android:textColor">@color/app_on_secondary_container</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
+
+    <style name="CustomButton" parent="Widget.FormulaRiazi.Button.Primary" />
 </resources>

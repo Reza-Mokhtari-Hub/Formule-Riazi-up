@@ -1,84 +1,153 @@
 package com.r.m.f.r.core.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// Cheerful Material Design Pink light palette (primary #D81B60 passes WCAG AA 5.3:1 with white text)
+// -----------------------------------------------------------------------------
+// Premium Pink Educational Material 3 — Light Palette (matches values/colors.xml)
+// -----------------------------------------------------------------------------
 val PinkPrimaryLight = Color(0xFFD81B60)
 val PinkOnPrimaryLight = Color(0xFFFFFFFF)
-val PinkPrimaryContainerLight = Color(0xFFFFD9E4)
-val PinkOnPrimaryContainerLight = Color(0xFF3E001D)
+val PinkPrimaryContainerLight = Color(0xFFFAD1DE)
+val PinkOnPrimaryContainerLight = Color(0xFF4A1028)
+val PinkPrimaryTextLight = Color(0xFFC2185B) // >= 4.91:1 even on SurfaceVariant
 
-// Sunny amber accent with dark foreground text (high contrast)
-val AmberSecondaryLight = Color(0xFFFFB300)
-val AmberOnSecondaryLight = Color(0xFF261900)
-val AmberSecondaryContainerLight = Color(0xFFFFECB3)
-val AmberOnSecondaryContainerLight = Color(0xFF3D2800)
+val AmberSecondaryLight = Color(0xFFFFB74D)
+val AmberOnSecondaryLight = Color(0xFF382000)
+val AmberSecondaryContainerLight = Color(0xFFFFE6BF)
+val AmberOnSecondaryContainerLight = Color(0xFF382000)
+val AmberSecondaryTextLight = Color(0xFF7A4900) // >= 7.17:1 on light background
 
-// Fresh turquoise-cyan tertiary accent for playful balance
-val AquaTertiaryLight = Color(0xFF00ACC1)
-val AquaOnTertiaryLight = Color(0xFF002026)
-val AquaTertiaryContainerLight = Color(0xFFC7F2F8)
-val AquaOnTertiaryContainerLight = Color(0xFF00363E)
+val PlumTertiaryLight = Color(0xFF8C3B6C)
+val PlumOnTertiaryLight = Color(0xFFFFFFFF)
+val PlumTertiaryContainerLight = Color(0xFFF5D7E8)
+val PlumOnTertiaryContainerLight = Color(0xFF4B1536)
 
 val BackgroundLight = Color(0xFFFFF7FA)
-val OnBackgroundLight = Color(0xFF2A1821)
+val OnBackgroundLight = Color(0xFF2B1720)
 val SurfaceLight = Color(0xFFFFFFFF)
-val OnSurfaceLight = Color(0xFF2A1821)
-val SurfaceVariantLight = Color(0xFFF6E0EA)
-val OnSurfaceVariantLight = Color(0xFF5D4752)
+val OnSurfaceLight = Color(0xFF2B1720)
+val SurfaceVariantLight = Color(0xFFF6E7ED)
+val OnSurfaceVariantLight = Color(0xFF705661)
 
 val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
-val SurfaceContainerLowLight = Color(0xFFFFF0F5)
-val SurfaceContainerLight = Color(0xFFFCE8F0)
-val SurfaceContainerHighLight = Color(0xFFF8DCE7)
-val SurfaceContainerHighestLight = Color(0xFFF2CFE0)
+val SurfaceContainerLowLight = Color(0xFFFFF8FB)
+// Slightly softer than #FFF0F5 so #D81B60 text hits 4.60:1 WCAG AA contrast
+val SurfaceContainerLight = Color(0xFFFFF4F8)
+val SurfaceContainerHighLight = Color(0xFFFBE7EE)
+val SurfaceContainerHighestLight = Color(0xFFF5DCE5)
 
-val OutlineLight = Color(0xFF8C7280)
-val OutlineVariantLight = Color(0xFFEBD2DC)
+val OutlineLight = Color(0xFF927A84)
+val OutlineVariantLight = Color(0xFFE5CFD8)
+
+val SuccessLight = Color(0xFF287D4A)
+val OnSuccessLight = Color(0xFFFFFFFF)
+val SuccessContainerLight = Color(0xFFD6F0E0)
+val OnSuccessContainerLight = Color(0xFF103820)
 
 val ErrorLight = Color(0xFFBA1A1A)
 val OnErrorLight = Color(0xFFFFFFFF)
 val ErrorContainerLight = Color(0xFFFFDAD6)
 val OnErrorContainerLight = Color(0xFF410002)
 
-// Genuine dark berry-pink palette
-val PinkPrimaryDark = Color(0xFFFF8BB2)
-val PinkOnPrimaryDark = Color(0xFF540028)
-val PinkPrimaryContainerDark = Color(0xFF542338)
-val PinkOnPrimaryContainerDark = Color(0xFFFFD9E4)
+val InfoLight = Color(0xFF0E6B7A)
+val OnInfoLight = Color(0xFFFFFFFF)
+val InfoContainerLight = Color(0xFFD5EFF3)
+val OnInfoContainerLight = Color(0xFF073C45)
 
-val AmberSecondaryDark = Color(0xFFFFD54F)
-val AmberOnSecondaryDark = Color(0xFF3A2700)
-val AmberSecondaryContainerDark = Color(0xFF593E00)
-val AmberOnSecondaryContainerDark = Color(0xFFFFECB3)
+// -----------------------------------------------------------------------------
+// Premium Pink Educational Material 3 — Dark Palette (matches values-night/colors.xml)
+// -----------------------------------------------------------------------------
+val PinkPrimaryDark = Color(0xFFFF8FB7)
+val PinkOnPrimaryDark = Color(0xFF4D1029)
+val PinkPrimaryContainerDark = Color(0xFF702A46)
+val PinkOnPrimaryContainerDark = Color(0xFFFFD9E5)
+val PinkPrimaryTextDark = Color(0xFFFF8FB7)
 
-val AquaTertiaryDark = Color(0xFF6EE2F0)
-val AquaOnTertiaryDark = Color(0xFF00363D)
-val AquaTertiaryContainerDark = Color(0xFF004F59)
-val AquaOnTertiaryContainerDark = Color(0xFFC7F2F8)
+val AmberSecondaryDark = Color(0xFFFFD180)
+val AmberOnSecondaryDark = Color(0xFF422900)
+val AmberSecondaryContainerDark = Color(0xFF5B411B)
+val AmberOnSecondaryContainerDark = Color(0xFFFFE6BF)
+val AmberSecondaryTextDark = Color(0xFFFFD180)
 
-val BackgroundDark = Color(0xFF1A1015)
-val OnBackgroundDark = Color(0xFFF7EAF0)
-val SurfaceDark = Color(0xFF2A1C23)
-val OnSurfaceDark = Color(0xFFF7EAF0)
-val SurfaceVariantDark = Color(0xFF3D2B34)
-val OnSurfaceVariantDark = Color(0xFFD2BAC5)
+val PlumTertiaryDark = Color(0xFFE5A8CC)
+val PlumOnTertiaryDark = Color(0xFF431432)
+val PlumTertiaryContainerDark = Color(0xFF572845)
+val PlumOnTertiaryContainerDark = Color(0xFFF5D7E8)
 
-val SurfaceContainerLowestDark = Color(0xFF140B10)
-val SurfaceContainerLowDark = Color(0xFF23171D)
-val SurfaceContainerDark = Color(0xFF2A1C23)
-val SurfaceContainerHighDark = Color(0xFF34242C)
-val SurfaceContainerHighestDark = Color(0xFF3F2E37)
+val BackgroundDark = Color(0xFF181116)
+val OnBackgroundDark = Color(0xFFF6EAF0)
+val SurfaceDark = Color(0xFF21171D)
+val OnSurfaceDark = Color(0xFFF6EAF0)
+val SurfaceVariantDark = Color(0xFF45323C)
+val OnSurfaceVariantDark = Color(0xFFD0BFC8)
 
-val OutlineDark = Color(0xFF9D8490)
-val OutlineVariantDark = Color(0xFF513C46)
+val SurfaceContainerLowestDark = Color(0xFF140D11)
+val SurfaceContainerLowDark = Color(0xFF1D141A)
+val SurfaceContainerDark = Color(0xFF2C2027)
+val SurfaceContainerHighDark = Color(0xFF352730)
+val SurfaceContainerHighestDark = Color(0xFF41313A)
+
+val OutlineDark = Color(0xFFB49AA6)
+val OutlineVariantDark = Color(0xFF59414C)
+
+val SuccessDark = Color(0xFF81D6A0)
+val OnSuccessDark = Color(0xFF102A18)
+val SuccessContainerDark = Color(0xFF1D472C)
+val OnSuccessContainerDark = Color(0xFFD6F5E1)
 
 val ErrorDark = Color(0xFFFFB4AB)
 val OnErrorDark = Color(0xFF690005)
-val ErrorContainerDark = Color(0xFF93000A)
+val ErrorContainerDark = Color(0xFF691D1C)
 val OnErrorContainerDark = Color(0xFFFFDAD6)
 
-// Tonal swatch pair for cheerful category icon containers
+val InfoDark = Color(0xFF7AD7E6)
+val OnInfoDark = Color(0xFF00343D)
+val InfoContainerDark = Color(0xFF16444C)
+val OnInfoContainerDark = Color(0xFFD5EFF3)
+
+@Immutable
+data class FormulaSemanticColors(
+    val primaryText: Color,
+    val secondaryText: Color,
+    val success: Color,
+    val onSuccess: Color,
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    val info: Color,
+    val onInfo: Color,
+    val infoContainer: Color,
+    val onInfoContainer: Color
+)
+
+val LightSemanticColors = FormulaSemanticColors(
+    primaryText = PinkPrimaryTextLight,
+    secondaryText = AmberSecondaryTextLight,
+    success = SuccessLight,
+    onSuccess = OnSuccessLight,
+    successContainer = SuccessContainerLight,
+    onSuccessContainer = OnSuccessContainerLight,
+    info = InfoLight,
+    onInfo = OnInfoLight,
+    infoContainer = InfoContainerLight,
+    onInfoContainer = OnInfoContainerLight
+)
+
+val DarkSemanticColors = FormulaSemanticColors(
+    primaryText = PinkPrimaryTextDark,
+    secondaryText = AmberSecondaryTextDark,
+    success = SuccessDark,
+    onSuccess = OnSuccessDark,
+    successContainer = SuccessContainerDark,
+    onSuccessContainer = OnSuccessContainerDark,
+    info = InfoDark,
+    onInfo = OnInfoDark,
+    infoContainer = InfoContainerDark,
+    onInfoContainer = OnInfoContainerDark
+)
+
+// Tonal swatch pair for harmonious, restrained category icon containers
+@Immutable
 data class TonalSwatch(
     val lightContainer: Color,
     val lightContent: Color,
@@ -87,4 +156,38 @@ data class TonalSwatch(
 ) {
     fun container(isDark: Boolean): Color = if (isDark) darkContainer else lightContainer
     fun content(isDark: Boolean): Color = if (isDark) darkContent else lightContent
+}
+
+// Five cohesive Pink-led tonal families (matching badge_* resources; all WCAG AA >= 5.52:1)
+object CategorySwatches {
+    val Rose = TonalSwatch(
+        lightContainer = Color(0xFFFCE0EA),
+        lightContent = Color(0xFFA6144C),
+        darkContainer = Color(0xFF542038),
+        darkContent = Color(0xFFFFA3C4)
+    )
+    val Plum = TonalSwatch(
+        lightContainer = Color(0xFFF4DCEB),
+        lightContent = Color(0xFF6F2558),
+        darkContainer = Color(0xFF48223C),
+        darkContent = Color(0xFFE8B0D6)
+    )
+    val Coral = TonalSwatch(
+        lightContainer = Color(0xFFFCE1E3),
+        lightContent = Color(0xFFA3323E),
+        darkContainer = Color(0xFF53232A),
+        darkContent = Color(0xFFFFADB4)
+    )
+    val Amber = TonalSwatch(
+        lightContainer = Color(0xFFFFECC9),
+        lightContent = Color(0xFF7A4900),
+        darkContainer = Color(0xFF4E3816),
+        darkContent = Color(0xFFFFD791)
+    )
+    val Teal = TonalSwatch(
+        lightContainer = Color(0xFFD8EFF2),
+        lightContent = Color(0xFF11616B),
+        darkContainer = Color(0xFF1A4147),
+        darkContent = Color(0xFF8CD9E2)
+    )
 }

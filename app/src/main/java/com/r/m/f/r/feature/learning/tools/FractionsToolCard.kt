@@ -170,8 +170,9 @@ fun FractionsToolCard(modifier: Modifier = Modifier) {
             calcResult?.let { res ->
                 val pair = pairResult
                 if (selectedOp == FractionOp.COMPARE && pair != null && res.comparisonSymbol != null) {
-                    FormulaContainer(
-                        expression = "${pair.first.toDisplayString()}  ${res.comparisonSymbol}  ${pair.second.toDisplayString()}"
+                    com.r.m.f.r.core.components.EducationalResultCard(
+                        label = "نتیجه مقایسه",
+                        result = "${pair.first.toDisplayString()}  ${res.comparisonSymbol}  ${pair.second.toDisplayString()}"
                     )
                     val maxCompareDen = java.math.BigInteger.valueOf(20)
                     if (
@@ -191,23 +192,11 @@ fun FractionsToolCard(modifier: Modifier = Modifier) {
                         )
                     }
                 } else {
-                    FormulaContainer(expression = res.result.toDisplayString())
-                    res.mixedNumber?.let { mixed ->
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "صورت مخلوط:",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            MathExpressionText(
-                                expression = mixed.toDisplayString(),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
+                    com.r.m.f.r.core.components.EducationalResultCard(
+                        label = "نتیجه نهایی",
+                        result = res.result.toDisplayString(),
+                        subtitle = res.mixedNumber?.let { "صورت مخلوط: ${it.toDisplayString()}" }
+                    )
                     val maxBarDen = java.math.BigInteger.valueOf(16)
                     if (
                         res.result.denominator > java.math.BigInteger.ZERO &&
@@ -245,25 +234,19 @@ private fun FractionInputColumn(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            OutlinedTextField(
-                value = numerator,
-                onValueChange = onNumeratorChange,
-                label = { Text("صورت") },
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = denominator,
-                onValueChange = onDenominatorChange,
-                label = { Text("مخرج") },
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        com.r.m.f.r.core.components.NumericInputField(
+            value = numerator,
+            onValueChange = onNumeratorChange,
+            label = "صورت",
+            keyboardType = KeyboardType.Number,
+            modifier = Modifier.fillMaxWidth()
+        )
+        com.r.m.f.r.core.components.NumericInputField(
+            value = denominator,
+            onValueChange = onDenominatorChange,
+            label = "مخرج",
+            keyboardType = KeyboardType.Number,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }

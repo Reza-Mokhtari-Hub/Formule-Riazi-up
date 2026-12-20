@@ -88,40 +88,32 @@ fun RatioToolCard(modifier: Modifier = Modifier) {
                 }
             }
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-                ) {
-                    OutlinedTextField(
-                        value = aInput,
-                        onValueChange = { aInput = it },
-                        label = { Text(if (mode == RatioToolMode.SIMPLIFY) "مقدار اول" else "a") },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                com.r.m.f.r.core.components.NumericInputField(
+                    value = aInput,
+                    onValueChange = { aInput = it },
+                    label = if (mode == RatioToolMode.SIMPLIFY) "مقدار اول" else "a",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
+                com.r.m.f.r.core.components.NumericInputField(
+                    value = bInput,
+                    onValueChange = { bInput = it },
+                    label = if (mode == RatioToolMode.SIMPLIFY) "مقدار دوم" else "b",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
+                if (mode == RatioToolMode.PROPORTION) {
+                    com.r.m.f.r.core.components.NumericInputField(
+                        value = cInput,
+                        onValueChange = { cInput = it },
+                        label = "c",
+                        keyboardType = KeyboardType.Decimal,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
-                        value = bInput,
-                        onValueChange = { bInput = it },
-                        label = { Text(if (mode == RatioToolMode.SIMPLIFY) "مقدار دوم" else "b") },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (mode == RatioToolMode.PROPORTION) {
-                        OutlinedTextField(
-                            value = cInput,
-                            onValueChange = { cInput = it },
-                            label = { Text("c") },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
                 }
             }
 
@@ -197,7 +189,12 @@ fun RatioToolCard(modifier: Modifier = Modifier) {
                 }
             }
 
-            formulaText?.let { FormulaContainer(expression = it) }
+            formulaText?.let {
+                com.r.m.f.r.core.components.EducationalResultCard(
+                    label = if (mode == RatioToolMode.SIMPLIFY) "نسبت ساده‌شده" else "مقدار مجهول",
+                    result = it
+                )
+            }
             barPair?.let { (l, r) -> RatioBarDiagram(l, r, "مقدار اول", "مقدار دوم") }
             tableCols?.let { cols ->
                 ProportionTableDiagram("ردیف اول", "ردیف دوم", cols)

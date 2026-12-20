@@ -242,7 +242,7 @@ fun HomeScreen(
                                 color = if (uiState.isSearching) {
                                     MaterialTheme.colorScheme.secondaryContainer
                                 } else {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                                    MaterialTheme.colorScheme.primaryContainer
                                 }
                             ) {
                                 Text(
@@ -310,6 +310,11 @@ fun HomeScreen(
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
+                                androidx.compose.material3.HorizontalDivider(
+                                    modifier = Modifier.weight(1f),
+                                    thickness = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
                             }
                         }
 

@@ -91,30 +91,24 @@ fun PercentageToolCard(modifier: Modifier = Modifier) {
                 }
             }
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    OutlinedTextField(
-                        value = firstInput,
-                        onValueChange = { firstInput = it },
-                        label = { Text(mode.firstLabel) },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = secondInput,
-                        onValueChange = { secondInput = it },
-                        label = { Text(mode.secondLabel) },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                com.r.m.f.r.core.components.NumericInputField(
+                    value = firstInput,
+                    onValueChange = { firstInput = it },
+                    label = mode.firstLabel,
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
+                com.r.m.f.r.core.components.NumericInputField(
+                    value = secondInput,
+                    onValueChange = { secondInput = it },
+                    label = mode.secondLabel,
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Button(
@@ -177,7 +171,12 @@ fun PercentageToolCard(modifier: Modifier = Modifier) {
                 }
             }
 
-            displayResult?.let { FormulaContainer(expression = it) }
+            displayResult?.let {
+                com.r.m.f.r.core.components.EducationalResultCard(
+                    label = "نتیجه درصد",
+                    result = it
+                )
+            }
             PercentageGridDiagram(
                 percent = visualPercent,
                 label = "نمایش درصدی روی شبکه ۱۰۰ خانه"

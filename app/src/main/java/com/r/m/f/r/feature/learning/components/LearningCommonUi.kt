@@ -39,6 +39,7 @@ import com.r.m.f.r.core.components.MathExpressionText
 import com.r.m.f.r.core.design.Spacing
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
+import com.r.m.f.r.core.theme.LocalSemanticColors
 import com.r.m.f.r.feature.learning.LessonItem
 import com.r.m.f.r.feature.learning.PracticeQuestion
 import com.r.m.f.r.feature.learning.VisualSpec
@@ -61,6 +62,22 @@ fun RenderVisualSpec(visual: VisualSpec) {
             ProportionTableDiagram(visual.topHeader, visual.bottomHeader, visual.columns)
         is VisualSpec.PercentageGridSpec ->
             PercentageGridDiagram(visual.percent.toFloat(), visual.label)
+        is VisualSpec.SquareRootBracketSpec ->
+            SquareRootBracketDiagram(visual)
+        is VisualSpec.IntegerNumberLineSpec ->
+            IntegerNumberLineDiagram(visual)
+        is VisualSpec.BalanceEquationSpec ->
+            BalanceEquationDiagram(visual)
+        is VisualSpec.PatternSequenceSpec ->
+            PatternSequenceDiagram(visual)
+        is VisualSpec.AngleDiagramSpec ->
+            AngleDiagramView(visual)
+        is VisualSpec.CoordinatePointSpec ->
+            CoordinatePointsDiagram(visual)
+        is VisualSpec.BarChartSpec ->
+            BarChartDiagram(visual)
+        is VisualSpec.VennDiagramSpec ->
+            VennDiagramView(visual)
     }
 }
 
@@ -79,7 +96,7 @@ fun LessonCard(lesson: LessonItem, modifier: Modifier = Modifier) {
             Text(
                 text = lesson.title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary
+                color = LocalSemanticColors.current.primaryText
             )
             Text(
                 text = lesson.explanation,
@@ -151,7 +168,7 @@ fun WorkedExampleCard(example: WorkedExample, modifier: Modifier = Modifier) {
             Text(
                 text = example.title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary
+                color = LocalSemanticColors.current.primaryText
             )
             Text(
                 text = example.problem,
@@ -247,6 +264,7 @@ fun PracticeQuestionCard(
     val numberStyle = LocalNumberStyle.current
     val answered = selectedOption != null
     val isCorrect = selectedOption == question.correctOptionIndex
+    val semantic = LocalSemanticColors.current
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -274,15 +292,21 @@ fun PracticeQuestionCard(
                     val isRightOpt = optIdx == question.correctOptionIndex
                     val border = when {
                         !answered -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        isRightOpt -> BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary)
+                        isRightOpt -> BorderStroke(2.dp, semantic.success)
                         isSelected -> BorderStroke(2.dp, MaterialTheme.colorScheme.error)
                         else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     }
                     val container = when {
                         !answered -> MaterialTheme.colorScheme.surfaceContainerLow
-                        isRightOpt -> MaterialTheme.colorScheme.tertiaryContainer
+                        isRightOpt -> semantic.successContainer
                         isSelected -> MaterialTheme.colorScheme.errorContainer
                         else -> MaterialTheme.colorScheme.surfaceContainerLow
+                    }
+                    val contentInk = when {
+                        !answered -> MaterialTheme.colorScheme.onSurface
+                        isRightOpt -> semantic.onSuccessContainer
+                        isSelected -> MaterialTheme.colorScheme.onErrorContainer
+                        else -> MaterialTheme.colorScheme.onSurface
                     }
 
                     OutlinedCard(
@@ -294,31 +318,42 @@ fun PracticeQuestionCard(
                         border = border,
                         colors = CardDefaults.outlinedCardColors(containerColor = container)
                     ) {
-                        Box(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                            contentAlignment = Alignment.CenterStart
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             MathExpressionText(
                                 expression = option,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = contentInk,
                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
                             )
+                            if (answered && (isRightOpt || isSelected)) {
+                                Icon(
+                                    imageVector = if (isRightOpt) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
+                                    contentDescription = if (isRightOpt) "پاسخ درست" else "پاسخ نادرست",
+                                    tint = contentInk,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
 
             if (answered) {
+                val feedbackContainer = if (isCorrect) semantic.successContainer else MaterialTheme.colorScheme.errorContainer
+                val feedbackInk = if (isCorrect) semantic.onSuccessContainer else MaterialTheme.colorScheme.onErrorContainer
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.small,
-                    color = if (isCorrect) {
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.errorContainer
-                    }
+                    color = feedbackContainer,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isCorrect) semantic.success.copy(alpha = 0.45f) else MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+                    )
                 ) {
                     Column(
                         modifier = Modifier.padding(Spacing.sm),
@@ -331,26 +366,18 @@ fun PracticeQuestionCard(
                             Icon(
                                 imageVector = if (isCorrect) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
                                 contentDescription = null,
-                                tint = if (isCorrect) {
-                                    MaterialTheme.colorScheme.onTertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onErrorContainer
-                                }
+                                tint = feedbackInk
                             )
                             Text(
                                 text = if (isCorrect) "آفرین! پاسخ درست است." else "نیاز به مرور دارد — دلیل پاسخ درست:",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (isCorrect) {
-                                    MaterialTheme.colorScheme.onTertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onErrorContainer
-                                }
+                                color = feedbackInk
                             )
                         }
                         Text(
                             text = NumberFormatter.formatDigits(question.explanation, numberStyle),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = feedbackInk
                         )
                     }
                 }

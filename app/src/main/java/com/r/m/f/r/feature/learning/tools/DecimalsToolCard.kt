@@ -88,30 +88,24 @@ fun DecimalsToolCard(modifier: Modifier = Modifier) {
                 }
             }
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    OutlinedTextField(
-                        value = firstInput,
-                        onValueChange = { firstInput = it },
-                        label = { Text("عدد اول") },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = secondInput,
-                        onValueChange = { secondInput = it },
-                        label = { Text("عدد دوم") },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                com.r.m.f.r.core.components.NumericInputField(
+                    value = firstInput,
+                    onValueChange = { firstInput = it },
+                    label = "عدد اول",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
+                com.r.m.f.r.core.components.NumericInputField(
+                    value = secondInput,
+                    onValueChange = { secondInput = it },
+                    label = "عدد دوم",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Row(
@@ -186,7 +180,10 @@ fun DecimalsToolCard(modifier: Modifier = Modifier) {
             }
 
             opResult?.let { res ->
-                FormulaContainer(expression = res.display)
+                com.r.m.f.r.core.components.EducationalResultCard(
+                    label = "نتیجه محاسبه",
+                    result = res.display
+                )
                 StepExplanationBox(steps = res.steps)
             }
 

@@ -140,9 +140,11 @@ class MathDomainEnginesTest {
 
     @Test
     fun allFourModulesHaveCompleteValidatedContent() {
-        val modules = LearningContentRepository.allModules()
-        assertEquals(4, modules.size)
-        modules.forEach { mod ->
+        val allModules = LearningContentRepository.allModules()
+        assertEquals(12, allModules.size)
+        val phase4Modules = allModules.filterNot { it.id.isPhase8Module }
+        assertEquals(4, phase4Modules.size)
+        phase4Modules.forEach { mod ->
             assertTrue("Module ${mod.title} must have lessons", mod.lessons.size >= 9)
             assertTrue("Module ${mod.title} must have >= 3 worked examples", mod.workedExamples.size >= 3)
             assertTrue("Module ${mod.title} must have >= 4 practice questions", mod.questions.size >= 4)

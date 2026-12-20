@@ -3,17 +3,17 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F8F9FA">
+    android:background="@color/app_background"
+    android:orientation="vertical">
 
     <include layout="@layout/layout_toolbar" />
 
     <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.FormulaRiazi.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp">
+        app:cardElevation="2dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -28,20 +28,24 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
+
                 <TextView
                     android:id="@+id/emtiaz"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
                     android:text="0"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:textColor="#4CAF50"/>
+                    android:textColor="@color/app_success"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/vazirmatn"
                     android:text="امتیاز"
-                    android:textSize="12sp"
-                    android:textColor="#757575"/>
+                    android:textColor="@color/app_on_surface_variant"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -50,20 +54,24 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
+
                 <TextView
                     android:id="@+id/zman"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
                     android:text="60"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:textColor="#F44336"/>
+                    android:textColor="@color/app_error"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/vazirmatn"
                     android:text="زمان (ثانیه)"
-                    android:textSize="12sp"
-                    android:textColor="#757575"/>
+                    android:textColor="@color/app_on_surface_variant"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -72,20 +80,24 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
+
                 <TextView
                     android:id="@+id/sovalat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
                     android:text="0"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:textColor="#2196F3"/>
+                    android:textColor="@color/app_info"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/vazirmatn"
                     android:text="سوالات"
-                    android:textSize="12sp"
-                    android:textColor="#757575"/>
+                    android:textColor="@color/app_on_surface_variant"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -93,46 +105,76 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:padding="24dp">
 
-        <TextView
-            android:id="@+id/addd"
-            android:layout_width="wrap_content"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.FormulaRiazi.Card.Info"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="42"
-            android:textSize="120sp"
-            android:textStyle="bold"
-            android:textColor="#212121" />
+            app:cardCornerRadius="28dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/vazirmatn"
+                    android:text="این عدد اول است یا مرکب؟"
+                    android:textColor="@color/app_on_surface_variant"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/addd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:text="42"
+                    android:textColor="@color/app_primary_text"
+                    android:textSize="88sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/aval"
+            style="@style/Widget.FormulaRiazi.Button.Primary"
             android:layout_width="0dp"
-            android:layout_height="70dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:layout_marginEnd="12dp"
+            android:minHeight="64dp"
             android:text="اول"
-            android:textSize="22sp"
-            app:cornerRadius="16dp"
-            android:backgroundTint="#4CAF50" />
+            android:textSize="20sp"
+            app:backgroundTint="@color/app_success"
+            app:cornerRadius="18dp"
+            android:textColor="@color/app_on_success" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/morakb"
+            style="@style/Widget.FormulaRiazi.Button.Secondary"
             android:layout_width="0dp"
-            android:layout_height="70dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
+            android:minHeight="64dp"
             android:text="مرکب"
-            android:textSize="22sp"
-            app:cornerRadius="16dp"
-            android:backgroundTint="#FF9800" />
+            android:textSize="20sp"
+            app:cornerRadius="18dp" />
     </LinearLayout>
 
 </LinearLayout>
