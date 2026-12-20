@@ -21,12 +21,12 @@ enum class ReferenceSectionId(
     DIVISIBILITY_RULES(
         wireId = "divisibility_rules",
         sectionId = SectionId.LEVEL_2,
-        defaultTitleFa = "قانون بخش پذیری"
+        defaultTitleFa = "قانون بخش‌پذیری"
     ),
     MEASUREMENT_UNITS(
         wireId = "measurement_units",
         sectionId = SectionId.LEVEL_3,
-        defaultTitleFa = "واحد های اندازه گیری"
+        defaultTitleFa = "واحدهای اندازه‌گیری"
     ),
     ABSOLUTE_VALUE(
         wireId = "absolute_value",
@@ -56,7 +56,7 @@ enum class ReferenceSectionId(
     EXPANDED_FORM(
         wireId = "expanded_form",
         sectionId = SectionId.LEVEL_9,
-        defaultTitleFa = "گسترده نویس"
+        defaultTitleFa = "گسترده‌نویسی"
     ),
     PRIME_CHECK(
         wireId = "prime_check",
@@ -91,7 +91,7 @@ enum class ReferenceSectionId(
     ALGEBRAIC_CALCULATOR(
         wireId = "algebraic_calculator",
         sectionId = SectionId.LEVEL_16,
-        defaultTitleFa = "محاسبه گر جبری"
+        defaultTitleFa = "محاسبه‌گر جبری"
     );
 
     companion object {

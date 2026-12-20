@@ -31,9 +31,10 @@ interface PracticeHistoryBackend {
 
 /**
  * In-memory backend for fast deterministic JVM tests.
+ * Uses permanent history by default ([Int.MAX_VALUE]) with zero automatic eviction.
  */
 class InMemoryPracticeHistoryBackend(
-    private val maxPerModule: Int = PracticeEngine.MAX_HISTORY_PER_MODULE
+    private val maxPerModule: Int = PracticeEngine.PERMANENT_HISTORY_UNBOUNDED
 ) : PracticeHistoryBackend {
     private val seenByModule = mutableMapOf<String, LinkedHashSet<String>>()
     private val answeredByModule = mutableMapOf<String, Int>()
@@ -46,15 +47,17 @@ class InMemoryPracticeHistoryBackend(
     override suspend fun recordSeenFingerprints(moduleKey: String, fingerprints: Collection<String>) {
         val set = seenByModule.getOrPut(moduleKey) { LinkedHashSet() }
         for (fp in fingerprints) {
-            if (fp.isBlank()) continue
-            set.remove(fp)
-            set.add(fp)
+            val clean = fp.trim()
+            if (clean.isEmpty()) continue
+            set.add(clean)
         }
-        while (set.size > maxPerModule) {
-            val iter = set.iterator()
-            if (iter.hasNext()) {
-                iter.next()
-                iter.remove()
+        if (maxPerModule < Int.MAX_VALUE) {
+            while (set.size > maxPerModule) {
+                val iter = set.iterator()
+                if (iter.hasNext()) {
+                    iter.next()
+                    iter.remove()
+                }
             }
         }
     }
@@ -94,14 +97,13 @@ class InMemoryPracticeHistoryBackend(
 }
 
 /**
- * Offline Preferences DataStore backend persisting seen question fingerprints across app restarts.
+ * Offline Preferences DataStore backend persisting seen question fingerprints permanently
+ * across Activity recreations and app restarts until the user explicitly resets that module.
  */
 class DataStorePracticeHistoryBackend private constructor(
-    context: Context,
-    private val maxPerModule: Int = PracticeEngine.MAX_HISTORY_PER_MODULE
+    private val dataStore: DataStore<Preferences>,
+    private val maxPerModule: Int = PracticeEngine.PERMANENT_HISTORY_UNBOUNDED
 ) : PracticeHistoryBackend {
-
-    private val dataStore = context.applicationContext.practiceHistoryDataStore
 
     private fun seenKey(moduleKey: String) = stringPreferencesKey("seen_$moduleKey")
     private fun answeredKey(moduleKey: String) = intPreferencesKey("answered_$moduleKey")
@@ -129,15 +131,17 @@ class DataStorePracticeHistoryBackend private constructor(
                 existing.split(SEPARATOR).filter { it.isNotBlank() }.forEach { ordered.add(it) }
             }
             for (fp in fingerprints) {
-                if (fp.isBlank()) continue
-                ordered.remove(fp)
-                ordered.add(fp)
+                val clean = fp.trim()
+                if (clean.isEmpty()) continue
+                ordered.add(clean)
             }
-            while (ordered.size > maxPerModule) {
-                val iter = ordered.iterator()
-                if (iter.hasNext()) {
-                    iter.next()
-                    iter.remove()
+            if (maxPerModule < Int.MAX_VALUE) {
+                while (ordered.size > maxPerModule) {
+                    val iter = ordered.iterator()
+                    if (iter.hasNext()) {
+                        iter.next()
+                        iter.remove()
+                    }
                 }
             }
             prefs[key] = ordered.joinToString(SEPARATOR)
@@ -203,7 +207,20 @@ class DataStorePracticeHistoryBackend private constructor(
 
         fun getInstance(context: Context): DataStorePracticeHistoryBackend =
             instance ?: synchronized(this) {
-                instance ?: DataStorePracticeHistoryBackend(context).also { instance = it }
+                instance ?: DataStorePracticeHistoryBackend(
+                    dataStore = context.applicationContext.practiceHistoryDataStore
+                ).also { instance = it }
             }
+
+        /**
+         * Creates an instance bound to a caller-supplied [DataStore] (e.g., file-backed test store).
+         */
+        fun createWithDataStore(
+            dataStore: DataStore<Preferences>,
+            maxPerModule: Int = PracticeEngine.PERMANENT_HISTORY_UNBOUNDED
+        ): DataStorePracticeHistoryBackend = DataStorePracticeHistoryBackend(
+            dataStore = dataStore,
+            maxPerModule = maxPerModule
+        )
     }
 }

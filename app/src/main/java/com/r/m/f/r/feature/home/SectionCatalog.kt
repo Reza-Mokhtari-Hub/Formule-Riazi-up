@@ -90,14 +90,14 @@ object SectionCatalog {
         ),
         MathSection(
             id = SectionId.LEVEL_2,
-            title = "قانون بخش پذیری",
+            title = "قانون بخش‌پذیری",
             keywords = listOf("بخش پذیری", "تقسیم", "باقیمانده", "2", "3", "4", "5", "6", "9", "10", "15", "قانون"),
             icon = Icons.Rounded.Percent,
             swatch = CategorySwatches.Plum
         ),
         MathSection(
             id = SectionId.LEVEL_3,
-            title = "واحد های اندازه گیری",
+            title = "واحدهای اندازه‌گیری",
             keywords = listOf("طول", "زمان", "جرم", "سطح", "زاویه", "حجم", "متر", "لیتر", "کیلوگرم", "ثانیه", "درجه", "اندازه گیری"),
             icon = Icons.Rounded.Straighten,
             swatch = CategorySwatches.Amber
@@ -139,7 +139,7 @@ object SectionCatalog {
         ),
         MathSection(
             id = SectionId.LEVEL_9,
-            title = "گسترده نویس",
+            title = "گسترده‌نویسی",
             keywords = listOf("گسترده نویسی", "ارزش مکانی", "یکان", "دهگان", "صدگان", "باز کردن عدد"),
             icon = Icons.Rounded.ViewWeek,
             swatch = CategorySwatches.Amber
@@ -188,7 +188,7 @@ object SectionCatalog {
         ),
         MathSection(
             id = SectionId.LEVEL_16,
-            title = "محاسبه گر جبری",
+            title = "محاسبه‌گر جبری",
             keywords = listOf("جبر", "معادله", "متغیر", "عبارت جبری", "پرانتز", "محاسبه"),
             icon = Icons.Rounded.Functions,
             swatch = CategorySwatches.Coral

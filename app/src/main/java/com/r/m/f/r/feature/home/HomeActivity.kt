@@ -7,9 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.r.m.f.r.R
+import com.r.m.f.r.BuildConfig
 import com.r.m.f.r.core.settings.SettingsRepository
 import com.r.m.f.r.core.theme.FormulaRiaziTheme
 import com.r.m.f.r.navigation.LegacyNavigator
@@ -27,7 +26,7 @@ class HomeActivity : ComponentActivity() {
             val appSettings by settingsRepository.settings.collectAsStateWithLifecycle()
             FormulaRiaziTheme(appSettings = appSettings) {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                val versionName = stringResource(R.string.versionName)
+                val versionName = BuildConfig.VERSION_NAME
 
                 BackHandler {
                     when {

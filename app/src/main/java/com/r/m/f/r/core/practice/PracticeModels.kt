@@ -27,7 +27,8 @@ data class GeneratedQuestion(
     val correctOptionIndex: Int,
     val steps: List<String>,
     val explanation: String,
-    val visual: VisualSpec? = null
+    val visual: VisualSpec? = null,
+    val learningObjective: String? = null
 ) {
     fun isValid(): Boolean =
         prompt.isNotBlank() &&
@@ -38,6 +39,17 @@ data class GeneratedQuestion(
             explanation.isNotBlank() &&
             semanticFingerprint.isNotBlank()
 }
+
+/**
+ * Result of generating a non-repeating session.
+ * [isPoolExhausted] is true when all distinct canonical questions for the requested
+ * pool/difficulty have already been seen and no unseen questions remain.
+ */
+data class PracticeSessionOutcome(
+    val questions: List<GeneratedQuestion>,
+    val isPoolExhausted: Boolean,
+    val totalSeenInModule: Int
+)
 
 /**
  * A reusable parametric question family capable of generating fresh questions.

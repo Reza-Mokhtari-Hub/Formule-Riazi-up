@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="versionName">4.0</string>
+    <string name="versionName">5.0</string>
         <string name="app_logo_description">توضیحات لوگوی برنامه</string>
         <string name="math_formula">فرمول ریاضی</string>
         <string name="target_audience">مناسب برای دانش آموزان متوسطه اول و دبستان</string>
@@ -51,7 +51,7 @@
     <string name="home_new_sections_heading">بخش‌های آموزشی جدید</string>
     <string name="home_new_badge">جدید</string>
     <string name="geometry_title">فرمول انواع شکل</string>
-    <string name="geometry_subtitle">نمودار و فرمول‌های محیط، مساحت و حجم ۶ شکل اصلی</string>
+    <string name="geometry_subtitle">مرجع جامع اشکال دوبعدی، سه‌بعدی و مرکب، کاوشگر تعاملی و تمرین</string>
     <string name="geometry_all_shapes">همه</string>
     <string name="geometry_perimeter_label">محیط</string>
     <string name="geometry_area_label">مساحت</string>
@@ -59,14 +59,14 @@
     <string name="geometry_volume_label">حجم</string>
     <string name="geometry_pi_note">عدد پی در محاسبات مدرسه‌ای معمولاً به‌صورت π ≈ 3.14 در نظر گرفته می‌شود.</string>
     <string name="geometry_sphere_note">کره یک جسم سه‌بعدی است؛ بنابراین محیط خطی ندارد و به‌جای مساحت صفحه‌ای، «مساحت رویه» و «حجم» دارد.</string>
-    <string name="divisibility_title">قانون بخش پذیری</string>
+    <string name="divisibility_title">قانون بخش‌پذیری</string>
     <string name="divisibility_subtitle">۸ قاعدهٔ کلیدی برای تشخیص سریع بخش‌پذیری اعداد</string>
     <string name="divisibility_all_rules">همه</string>
     <string name="divisibility_rule_heading">بخش‌پذیری بر %1$s</string>
     <string name="divisibility_tip_title">نکتهٔ ترکیبی</string>
     <string name="divisibility_tip_body">قانون بخش‌پذیری بر ۶ ترکیب قاعده‌های ۲ و ۳ است، و قانون ۱۵ ترکیب قاعده‌های ۳ و ۵ است.</string>
-    <string name="units_title">واحد های اندازه گیری</string>
-    <string name="units_subtitle">مرجع مرتب‌شدهٔ ۶ کمیت اصلی از کوچک به بزرگ</string>
+    <string name="units_title">واحدهای اندازه‌گیری</string>
+    <string name="units_subtitle">مرجع کامل یکاها، مبدل دقیق آفلاین و تمرین‌های تعاملی</string>
     <string name="units_order_hint">از کوچک به بزرگ</string>
     <string name="units_tip_title">راهنمای مقایسه</string>
     <string name="units_tip_body">در هر کارت، کوچک‌ترین واحد در ابتدا و بزرگ‌ترین واحد در انتها قرار دارد.</string>
@@ -114,7 +114,7 @@
     <string name="gcd_lcm_steps_title">مراحل الگوریتم اقلیدس</string>
     <string name="gcd_lcm_tip_title">فرمول‌های کلیدی</string>
     <string name="gcd_lcm_tip_body">ب.م.م بزرگ‌ترین شمارندهٔ مشترک و ک.م.م کوچک‌ترین مضرب مشترک است. برای جلوگیری از سرریز، ک.م.م از رابطهٔ |(a / gcd) × b| محاسبه می‌شود.</string>
-    <string name="expanded_title">گسترده نویس</string>
+    <string name="expanded_title">گسترده‌نویسی</string>
     <string name="expanded_subtitle">نمایش عدد به‌صورت مجموع ارزش مکانی رقم‌ها</string>
     <string name="expanded_input_label">عدد صحیح نامنفی (تا 40 رقم)</string>
     <string name="expanded_calculate_button">گسترده نویسی</string>
@@ -131,7 +131,7 @@
     <string name="classify_tip_title">قوانین طبقه‌بندی</string>
     <string name="classify_tip_body">عدد 1 نه اول است و نه مرکب. اعداد 0 و منفی نیز اول یا مرکب نیستند. اعداد اول فقط دو شمارنده دارند و اعداد مرکب بیش از دو شمارنده.</string>
     <string name="polygon_title">مشخصات اشکال</string>
-    <string name="polygon_subtitle">زاویه‌های داخلی و خارجی چندضلعی‌ها با فرمول و نمودار</string>
+    <string name="polygon_subtitle">ویژگی‌های چندضلعی‌ها، چهارضلعی‌ها، حجم‌ها، مقایسه و تمرین</string>
     <string name="polygon_input_label">تعداد ضلع‌ها (حداقل 3)</string>
     <string name="polygon_calculate_button">محاسبه مشخصات</string>
     <string name="polygon_sum_interior">مجموع زوایای داخلی</string>
@@ -174,7 +174,7 @@
     <string name="game_result_title">پایان بازی</string>
     <string name="game_paused_title">بازی متوقف شده است</string>
     <string name="game_rules_title">قوانین بازی</string>
-    <string name="game_rules_body">مدت بازی 60 ثانیه است. هر پاسخ درست 1 امتیاز مثبت و هر پاسخ غلط 1 امتیاز منفی دارد (امتیاز منفی نمی‌شود). فقط اعداد 2 تا 500 پرسیده می‌شوند چون عدد 1 نه اول است و نه مرکب.</string>
+    <string name="game_rules_body">مدت بازی 60 ثانیه است. هر پاسخ درست 1 امتیاز مثبت و هر پاسخ غلط 2 امتیاز منفی دارد (امتیاز منفی نمی‌شود). فقط اعداد 2 تا 500 پرسیده می‌شوند چون عدد 1 نه اول است و نه مرکب.</string>
     <string name="scientific_title">نماد علمی</string>
     <string name="scientific_subtitle">تبدیل دقیق عدد به قالب استاندارد a × 10ⁿ (1 ≤ |a| &lt; 10)</string>
     <string name="scientific_input_label">عدد مورد نظر (مثلاً 12345.6 یا 0.0042)</string>
@@ -185,7 +185,7 @@
     <string name="scientific_exp_label">توان ده (n)</string>
     <string name="scientific_tip_title">نماد علمی چیست؟</string>
     <string name="scientific_tip_body">نماد علمی روشی برای نوشتن اعداد بسیار بزرگ یا بسیار کوچک به شکل حاصل‌ضرب یک ضریب (با قدر مطلق بین 1 تا 10) در توان صحیحی از 10 است.</string>
-    <string name="algebra_title">محاسبه گر جبری</string>
+    <string name="algebra_title">محاسبه‌گر جبری</string>
     <string name="algebra_subtitle">ارزیابی دقیق عبارت جبری پس از مقداردهی متغیرها</string>
     <string name="algebra_expr_label">عبارت جبری (مثال: 2*a + 3*b - c)</string>
     <string name="algebra_vars_label">مقدار متغیرها (مثال: a=1, b=5, c=4)</string>

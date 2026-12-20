@@ -45,13 +45,14 @@ import com.r.m.f.r.core.practice.DifficultyLevel
 import com.r.m.f.r.core.practice.GeneratedQuestion
 import com.r.m.f.r.core.practice.ModulePracticeStats
 import com.r.m.f.r.core.practice.PracticeEngine
+import com.r.m.f.r.core.practice.PracticeSessionCache
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.feature.learning.components.GeneratedQuestionCard
 import com.r.m.f.r.feature.learning.components.LessonCard
 import com.r.m.f.r.feature.learning.components.Phase8PracticeControlsCard
 import com.r.m.f.r.feature.learning.components.Phase8QuizHeaderCard
-import com.r.m.f.r.feature.learning.components.PracticeQuestionCard
+import com.r.m.f.r.feature.learning.components.PoolExhaustedBanner
 import com.r.m.f.r.feature.learning.components.QuizQuestionCard
 import com.r.m.f.r.feature.learning.components.RememberNotesCard
 import com.r.m.f.r.feature.learning.components.WorkedExampleCard
@@ -86,35 +87,64 @@ fun LearningModuleScreen(
     }
     var selectedTab by rememberSaveable(module.id.wireId) { mutableIntStateOf(0) }
 
-    // Phase 8 persistent non-repeating practice & quiz state
+    // Unified persistent non-repeating practice & quiz state across all 12 LearningModules
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val history = remember(context) { DataStorePracticeHistoryBackend.getInstance(context) }
     val templates = remember(module.id) { Phase8PracticeTemplates.templatesFor(module.id) }
+    val moduleKey = module.id.wireId
 
-    var difficultyFilter by remember(module.id) { mutableStateOf<DifficultyLevel?>(null) }
-    var practiceQuestions by remember(module.id) { mutableStateOf<List<GeneratedQuestion>>(emptyList()) }
-    var quizQuestions by remember(module.id) { mutableStateOf<List<GeneratedQuestion>>(emptyList()) }
-    var quizAnswers by remember(module.id) { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    var quizSubmitted by remember(module.id) { mutableStateOf(false) }
-    var practiceStats by remember(module.id) { mutableStateOf<ModulePracticeStats?>(null) }
-    var isGenerating by remember(module.id) { mutableStateOf(false) }
+    val cachedPractice = remember(moduleKey) { PracticeSessionCache.getPractice(moduleKey) }
+    val cachedQuiz = remember(moduleKey) { PracticeSessionCache.getQuiz(moduleKey) }
+
+    var difficultyFilter by remember(moduleKey) { mutableStateOf(cachedPractice?.difficultyFilter) }
+    var practiceQuestions by remember(moduleKey) {
+        mutableStateOf(cachedPractice?.outcome?.questions.orEmpty())
+    }
+    var isPracticeExhausted by remember(moduleKey) {
+        mutableStateOf(cachedPractice?.outcome?.isPoolExhausted ?: false)
+    }
+    var practiceAnswers by remember(moduleKey) {
+        mutableStateOf(cachedPractice?.selectedAnswers.orEmpty())
+    }
+
+    var quizQuestions by remember(moduleKey) {
+        mutableStateOf(cachedQuiz?.outcome?.questions.orEmpty())
+    }
+    var isQuizExhausted by remember(moduleKey) {
+        mutableStateOf(cachedQuiz?.outcome?.isPoolExhausted ?: false)
+    }
+    var quizAnswers by remember(moduleKey) { mutableStateOf(cachedQuiz?.answers.orEmpty()) }
+    var quizSubmitted by remember(moduleKey) { mutableStateOf(cachedQuiz?.submitted ?: false) }
+
+    var practiceStats by remember(moduleKey) { mutableStateOf<ModulePracticeStats?>(null) }
+    var isGenerating by remember(moduleKey) { mutableStateOf(false) }
 
     fun loadFreshPractice(filter: DifficultyLevel? = difficultyFilter) {
-        if (!isPhase8 || templates.isEmpty()) return
+        if (templates.isEmpty()) return
         scope.launch {
             isGenerating = true
-            val result = withContext(Dispatchers.Default) {
-                PracticeEngine.generateSession(
-                    moduleKey = module.id.wireId,
+            val outcome = withContext(Dispatchers.Default) {
+                PracticeEngine.generateSessionOutcome(
+                    moduleKey = moduleKey,
                     templates = templates,
                     history = history,
                     count = PracticeEngine.DEFAULT_PRACTICE_COUNT,
                     difficultyFilter = filter
                 )
             }
-            practiceQuestions = result
-            practiceStats = history.getStats(module.id.wireId)
+            practiceQuestions = outcome.questions
+            isPracticeExhausted = outcome.isPoolExhausted
+            practiceAnswers = emptyMap()
+            PracticeSessionCache.putPractice(
+                moduleKey,
+                PracticeSessionCache.CachedPractice(
+                    difficultyFilter = filter,
+                    outcome = outcome,
+                    selectedAnswers = emptyMap()
+                )
+            )
+            practiceStats = history.getStats(moduleKey)
             isGenerating = false
         }
     }
@@ -123,32 +153,39 @@ fun LearningModuleScreen(
         if (!isPhase8 || templates.isEmpty()) return
         scope.launch {
             isGenerating = true
-            val result = withContext(Dispatchers.Default) {
-                PracticeEngine.generateSession(
-                    moduleKey = module.id.wireId,
+            val outcome = withContext(Dispatchers.Default) {
+                PracticeEngine.generateSessionOutcome(
+                    moduleKey = moduleKey,
                     templates = templates,
                     history = history,
                     count = PracticeEngine.DEFAULT_QUIZ_COUNT,
                     difficultyFilter = null
                 )
             }
-            quizQuestions = result
+            quizQuestions = outcome.questions
+            isQuizExhausted = outcome.isPoolExhausted
             quizAnswers = emptyMap()
             quizSubmitted = false
-            practiceStats = history.getStats(module.id.wireId)
+            PracticeSessionCache.putQuiz(
+                moduleKey,
+                PracticeSessionCache.CachedQuiz(
+                    outcome = outcome,
+                    answers = emptyMap(),
+                    submitted = false
+                )
+            )
+            practiceStats = history.getStats(moduleKey)
             isGenerating = false
         }
     }
 
-    LaunchedEffect(module.id) {
-        if (isPhase8) {
-            practiceStats = history.getStats(module.id.wireId)
-            if (practiceQuestions.isEmpty()) {
-                loadFreshPractice(null)
-            }
-            if (quizQuestions.isEmpty()) {
-                loadFreshQuiz()
-            }
+    LaunchedEffect(moduleKey) {
+        practiceStats = history.getStats(moduleKey)
+        if (practiceQuestions.isEmpty() && !isPracticeExhausted) {
+            loadFreshPractice(difficultyFilter)
+        }
+        if (isPhase8 && quizQuestions.isEmpty() && !isQuizExhausted) {
+            loadFreshQuiz()
         }
     }
 
@@ -199,12 +236,12 @@ fun LearningModuleScreen(
                             item(key = "intro") {
                                 ModuleOverviewCard(module)
                             }
-                            if (isPhase8 && module.learningObjectives.isNotEmpty()) {
+                            if (module.learningObjectives.isNotEmpty()) {
                                 item(key = "objectives") {
                                     LearningObjectivesCard(module.learningObjectives)
                                 }
                             }
-                            if (isPhase8 && module.lessons.isNotEmpty()) {
+                            if (module.lessons.isNotEmpty()) {
                                 item(key = "lesson_progress") {
                                     ModuleContentSummaryBar(
                                         lessonCount = module.lessons.size,
@@ -255,42 +292,62 @@ fun LearningModuleScreen(
                         }
 
                         2 -> {
-                            if (isPhase8) {
-                                item(key = "practice_controls") {
-                                    Phase8PracticeControlsCard(
-                                        selectedDifficulty = difficultyFilter,
-                                        stats = practiceStats,
-                                        isGenerating = isGenerating,
-                                        onDifficultyChange = { next ->
-                                            difficultyFilter = next
-                                            loadFreshPractice(next)
+                            item(key = "practice_controls") {
+                                Phase8PracticeControlsCard(
+                                    selectedDifficulty = difficultyFilter,
+                                    stats = practiceStats,
+                                    isGenerating = isGenerating,
+                                    onDifficultyChange = { next ->
+                                        difficultyFilter = next
+                                        loadFreshPractice(next)
+                                    },
+                                    onGenerateFresh = { loadFreshPractice(difficultyFilter) },
+                                    onClearHistory = {
+                                        scope.launch {
+                                            history.clearModuleHistory(moduleKey)
+                                            PracticeSessionCache.clearPractice(moduleKey)
+                                            practiceStats = history.getStats(moduleKey)
+                                            isPracticeExhausted = false
+                                            loadFreshPractice(difficultyFilter)
+                                        }
+                                    }
+                                )
+                            }
+                            if (isPracticeExhausted) {
+                                item(key = "practice_exhausted") {
+                                    PoolExhaustedBanner(
+                                        seenCount = practiceStats?.seenCount ?: 0,
+                                        hasDifficultyFilter = difficultyFilter != null,
+                                        onSwitchToAllDifficulties = {
+                                            difficultyFilter = null
+                                            loadFreshPractice(null)
                                         },
-                                        onGenerateFresh = { loadFreshPractice(difficultyFilter) },
-                                        onClearHistory = {
+                                        onResetHistory = {
                                             scope.launch {
-                                                history.clearModuleHistory(module.id.wireId)
-                                                practiceStats = history.getStats(module.id.wireId)
+                                                history.clearModuleHistory(moduleKey)
+                                                PracticeSessionCache.clearPractice(moduleKey)
+                                                practiceStats = history.getStats(moduleKey)
+                                                isPracticeExhausted = false
                                                 loadFreshPractice(difficultyFilter)
                                             }
                                         }
                                     )
                                 }
-                                itemsIndexed(practiceQuestions, key = { _, q -> q.id }) { index, q ->
-                                    GeneratedQuestionCard(
-                                        index = index,
-                                        question = q,
-                                        onAnswered = { isCorrect ->
-                                            scope.launch {
-                                                history.recordAnswer(module.id.wireId, isCorrect)
-                                                practiceStats = history.getStats(module.id.wireId)
-                                            }
+                            }
+                            itemsIndexed(practiceQuestions, key = { _, q -> q.id }) { index, q ->
+                                GeneratedQuestionCard(
+                                    index = index,
+                                    question = q,
+                                    savedSelectedOption = practiceAnswers[q.id],
+                                    onOptionSelected = { optIdx, isCorrect ->
+                                        practiceAnswers = practiceAnswers + (q.id to optIdx)
+                                        PracticeSessionCache.recordPracticeAnswer(moduleKey, q.id, optIdx)
+                                        scope.launch {
+                                            history.recordAnswer(moduleKey, isCorrect)
+                                            practiceStats = history.getStats(moduleKey)
                                         }
-                                    )
-                                }
-                            } else {
-                                itemsIndexed(module.questions, key = { _, q -> q.id }) { index, q ->
-                                    PracticeQuestionCard(index = index, question = q)
-                                }
+                                    }
+                                )
                             }
                         }
 
@@ -305,14 +362,38 @@ fun LearningModuleScreen(
                                         isGenerating = isGenerating,
                                         onSubmitQuiz = {
                                             quizSubmitted = true
+                                            PracticeSessionCache.getQuiz(moduleKey)?.let { cached ->
+                                                PracticeSessionCache.putQuiz(
+                                                    moduleKey,
+                                                    cached.copy(answers = quizAnswers, submitted = true)
+                                                )
+                                            }
                                             val score = quizQuestions.count { quizAnswers[it.id] == it.correctOptionIndex }
                                             scope.launch {
-                                                history.recordQuizResult(module.id.wireId, score, quizQuestions.size)
-                                                practiceStats = history.getStats(module.id.wireId)
+                                                history.recordQuizResult(moduleKey, score, quizQuestions.size)
+                                                practiceStats = history.getStats(moduleKey)
                                             }
                                         },
                                         onStartNewQuiz = { loadFreshQuiz() }
                                     )
+                                }
+                                if (isQuizExhausted) {
+                                    item(key = "quiz_exhausted") {
+                                        PoolExhaustedBanner(
+                                            seenCount = practiceStats?.seenCount ?: 0,
+                                            hasDifficultyFilter = false,
+                                            onSwitchToAllDifficulties = {},
+                                            onResetHistory = {
+                                                scope.launch {
+                                                    history.clearModuleHistory(moduleKey)
+                                                    PracticeSessionCache.clearQuiz(moduleKey)
+                                                    practiceStats = history.getStats(moduleKey)
+                                                    isQuizExhausted = false
+                                                    loadFreshQuiz()
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 itemsIndexed(quizQuestions, key = { _, q -> "quiz_${q.id}" }) { index, q ->
                                     QuizQuestionCard(
@@ -321,7 +402,14 @@ fun LearningModuleScreen(
                                         selectedOption = quizAnswers[q.id],
                                         submitted = quizSubmitted,
                                         onSelectOption = { opt ->
-                                            quizAnswers = quizAnswers + (q.id to opt)
+                                            val next = quizAnswers + (q.id to opt)
+                                            quizAnswers = next
+                                            PracticeSessionCache.getQuiz(moduleKey)?.let { cached ->
+                                                PracticeSessionCache.putQuiz(
+                                                    moduleKey,
+                                                    cached.copy(answers = next)
+                                                )
+                                            }
                                         }
                                     )
                                 }

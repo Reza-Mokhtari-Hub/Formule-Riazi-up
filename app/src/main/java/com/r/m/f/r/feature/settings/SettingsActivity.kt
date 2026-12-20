@@ -6,9 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.r.m.f.r.R
+import com.r.m.f.r.BuildConfig
 import com.r.m.f.r.core.theme.FormulaRiaziTheme
 
 class SettingsActivity : ComponentActivity() {
@@ -23,7 +22,7 @@ class SettingsActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val showResetConfirm by viewModel.showResetConfirm.collectAsStateWithLifecycle()
             val showAbout by viewModel.showAbout.collectAsStateWithLifecycle()
-            val versionName = stringResource(R.string.versionName)
+            val versionName = BuildConfig.VERSION_NAME
 
             FormulaRiaziTheme(appSettings = settings) {
                 SettingsScreen(

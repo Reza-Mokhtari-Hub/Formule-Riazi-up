@@ -107,7 +107,7 @@ class Batch4ReferenceMigrationTest {
         assertEquals(0, state.score)
         assertEquals(0, state.totalQuestions)
 
-        // Answer question 1 correctly
+        // Answer 3 questions correctly to reach score = 3
         val q1Id = state.currentQuestionId
         val q1Prime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
         state = PrimeQuizEngine.submitAnswer(state, q1Id, q1Prime, rng)
@@ -123,18 +123,28 @@ class Batch4ReferenceMigrationTest {
         assertEquals(state.totalQuestions, afterDup.totalQuestions)
         assertEquals(state.currentQuestionId, afterDup.currentQuestionId)
 
-        // Answer wrong -> score decrements (never below 0)
-        val q2Id = state.currentQuestionId
-        val q2Prime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
-        state = PrimeQuizEngine.submitAnswer(state, q2Id, !q2Prime, rng)
-        assertEquals(0, state.score)
-        assertEquals(2, state.totalQuestions)
+        repeat(2) {
+            val qId = state.currentQuestionId
+            val qPrime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
+            state = PrimeQuizEngine.submitAnswer(state, qId, qPrime, rng)
+        }
+        assertEquals(3, state.score)
+        assertEquals(3, state.totalQuestions)
+        assertEquals(3, state.correctCount)
+
+        // Answer wrong -> score decrements by 2 (3 -> 1), then clamps at 0 (1 - 2 -> 0)
+        val qWrong1Id = state.currentQuestionId
+        val qWrong1Prime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
+        state = PrimeQuizEngine.submitAnswer(state, qWrong1Id, !qWrong1Prime, rng)
+        assertEquals(1, state.score)
+        assertEquals(4, state.totalQuestions)
         assertFalse(state.lastFeedback!!.wasCorrect)
 
-        val q3Id = state.currentQuestionId
-        val q3Prime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
-        state = PrimeQuizEngine.submitAnswer(state, q3Id, !q3Prime, rng)
+        val qWrong2Id = state.currentQuestionId
+        val qWrong2Prime = NumberTheoryEngine.isPrime(state.currentNumber.toLong())
+        state = PrimeQuizEngine.submitAnswer(state, qWrong2Id, !qWrong2Prime, rng)
         assertEquals("Score must not drop below 0", 0, state.score)
+        assertEquals(5, state.totalQuestions)
 
         // Pause freezes timer and blocks answers
         state = PrimeQuizEngine.pauseGame(state)

@@ -4,19 +4,24 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,24 +38,35 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.r.m.f.r.core.components.FormulaContainer
 import com.r.m.f.r.core.components.MathExpressionText
 import com.r.m.f.r.core.design.Spacing
+import com.r.m.f.r.core.practice.DataStorePracticeHistoryBackend
 import com.r.m.f.r.core.practice.DifficultyLevel
 import com.r.m.f.r.core.practice.GeneratedQuestion
 import com.r.m.f.r.core.practice.ModulePracticeStats
+import com.r.m.f.r.core.practice.PracticeEngine
+import com.r.m.f.r.core.practice.PracticeSessionCache
+import com.r.m.f.r.core.practice.PracticeSessionOutcome
+import com.r.m.f.r.core.practice.QuestionTemplate
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun Phase8PracticeControlsCard(
@@ -86,7 +102,7 @@ fun Phase8PracticeControlsCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
+                        imageVector = Icons.Rounded.School,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -216,6 +232,212 @@ fun Phase8PracticeControlsCard(
 }
 
 @Composable
+fun PoolExhaustedBanner(
+    seenCount: Int,
+    hasDifficultyFilter: Boolean,
+    onSwitchToAllDifficulties: () -> Unit,
+    onResetHistory: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val numberStyle = LocalNumberStyle.current
+    val semantic = LocalSemanticColors.current
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("pool_exhausted_banner"),
+        shape = MaterialTheme.shapes.medium,
+        color = semantic.infoContainer,
+        border = BorderStroke(1.dp, semantic.onInfoContainer.copy(alpha = 0.25f))
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = null,
+                    tint = semantic.onInfoContainer,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "همه سؤال‌های غیرتکراری این سطح تمام شدند",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = semantic.onInfoContainer
+                )
+            }
+            Text(
+                text = NumberFormatter.formatDigits(
+                    "تاکنون $seenCount سؤال منحصربه‌فرد در این بخش دیده‌اید و برای جلوگیری از تکرار، سؤال تکراری نمایش داده نمی‌شود.",
+                    numberStyle
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = semantic.onInfoContainer
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                if (hasDifficultyFilter) {
+                    FilledTonalButton(
+                        onClick = onSwitchToAllDifficulties,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = Spacing.minTouchTarget)
+                    ) {
+                        Text("همه سطوح")
+                    }
+                }
+                OutlinedButton(
+                    onClick = onResetHistory,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = Spacing.minTouchTarget)
+                        .testTag("exhausted_reset_history_button")
+                ) {
+                    Text("شروع دوباره (پاک‌کردن تاریخچه)")
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Self-contained non-repeating dynamic practice screen body using [PracticeEngine] and
+ * [DataStorePracticeHistoryBackend], reusable across Reference and Learning modules.
+ */
+@Composable
+fun SharedDynamicPracticeList(
+    moduleKey: String,
+    templates: List<QuestionTemplate>,
+    modifier: Modifier = Modifier,
+    headerContent: (@Composable () -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val history = remember(context) { DataStorePracticeHistoryBackend.getInstance(context) }
+
+    val cached = remember(moduleKey) { PracticeSessionCache.getPractice(moduleKey) }
+    var difficultyFilter by remember(moduleKey) { mutableStateOf(cached?.difficultyFilter) }
+    var practiceQuestions by remember(moduleKey) { mutableStateOf(cached?.outcome?.questions.orEmpty()) }
+    var isPoolExhausted by remember(moduleKey) { mutableStateOf(cached?.outcome?.isPoolExhausted ?: false) }
+    var selectedAnswers by remember(moduleKey) { mutableStateOf(cached?.selectedAnswers.orEmpty()) }
+    var practiceStats by remember(moduleKey) { mutableStateOf<ModulePracticeStats?>(null) }
+    var isGenerating by remember(moduleKey) { mutableStateOf(false) }
+
+    fun loadFreshPractice(filter: DifficultyLevel? = difficultyFilter) {
+        if (templates.isEmpty()) return
+        scope.launch {
+            isGenerating = true
+            val outcome = withContext(Dispatchers.Default) {
+                PracticeEngine.generateSessionOutcome(
+                    moduleKey = moduleKey,
+                    templates = templates,
+                    history = history,
+                    count = PracticeEngine.DEFAULT_PRACTICE_COUNT,
+                    difficultyFilter = filter
+                )
+            }
+            practiceQuestions = outcome.questions
+            isPoolExhausted = outcome.isPoolExhausted
+            selectedAnswers = emptyMap()
+            PracticeSessionCache.putPractice(
+                moduleKey,
+                PracticeSessionCache.CachedPractice(
+                    difficultyFilter = filter,
+                    outcome = outcome,
+                    selectedAnswers = emptyMap()
+                )
+            )
+            practiceStats = history.getStats(moduleKey)
+            isGenerating = false
+        }
+    }
+
+    LaunchedEffect(moduleKey) {
+        practiceStats = history.getStats(moduleKey)
+        if (practiceQuestions.isEmpty() && !isPoolExhausted) {
+            loadFreshPractice(difficultyFilter)
+        }
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("shared_practice_list_$moduleKey"),
+        contentPadding = PaddingValues(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        if (headerContent != null) {
+            item(key = "header") {
+                headerContent()
+            }
+        }
+        item(key = "controls") {
+            Phase8PracticeControlsCard(
+                selectedDifficulty = difficultyFilter,
+                stats = practiceStats,
+                isGenerating = isGenerating,
+                onDifficultyChange = { next ->
+                    difficultyFilter = next
+                    loadFreshPractice(next)
+                },
+                onGenerateFresh = { loadFreshPractice(difficultyFilter) },
+                onClearHistory = {
+                    scope.launch {
+                        history.clearModuleHistory(moduleKey)
+                        PracticeSessionCache.clearPractice(moduleKey)
+                        practiceStats = history.getStats(moduleKey)
+                        isPoolExhausted = false
+                        loadFreshPractice(difficultyFilter)
+                    }
+                }
+            )
+        }
+        if (isPoolExhausted) {
+            item(key = "exhausted") {
+                PoolExhaustedBanner(
+                    seenCount = practiceStats?.seenCount ?: 0,
+                    hasDifficultyFilter = difficultyFilter != null,
+                    onSwitchToAllDifficulties = {
+                        difficultyFilter = null
+                        loadFreshPractice(null)
+                    },
+                    onResetHistory = {
+                        scope.launch {
+                            history.clearModuleHistory(moduleKey)
+                            PracticeSessionCache.clearPractice(moduleKey)
+                            practiceStats = history.getStats(moduleKey)
+                            isPoolExhausted = false
+                            loadFreshPractice(difficultyFilter)
+                        }
+                    }
+                )
+            }
+        }
+        itemsIndexed(practiceQuestions, key = { _, q -> q.id }) { index, q ->
+            GeneratedQuestionCard(
+                index = index,
+                question = q,
+                savedSelectedOption = selectedAnswers[q.id],
+                onOptionSelected = { optIdx, isCorrect ->
+                    selectedAnswers = selectedAnswers + (q.id to optIdx)
+                    PracticeSessionCache.recordPracticeAnswer(moduleKey, q.id, optIdx)
+                    scope.launch {
+                        history.recordAnswer(moduleKey, isCorrect)
+                        practiceStats = history.getStats(moduleKey)
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
 private fun MiniStatChip(
     label: String,
     value: String,
@@ -249,10 +471,12 @@ private fun MiniStatChip(
 fun GeneratedQuestionCard(
     index: Int,
     question: GeneratedQuestion,
-    onAnswered: (Boolean) -> Unit,
+    onAnswered: (Boolean) -> Unit = {},
+    savedSelectedOption: Int? = null,
+    onOptionSelected: ((Int, Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var selectedOption by remember(question.id) { mutableStateOf<Int?>(null) }
+    var selectedOption by remember(question.id, savedSelectedOption) { mutableStateOf(savedSelectedOption) }
     val numberStyle = LocalNumberStyle.current
     val answered = selectedOption != null
     val isCorrect = selectedOption == question.correctOptionIndex
@@ -278,16 +502,34 @@ fun GeneratedQuestionCard(
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = semantic.primaryText
                 )
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = question.difficulty.labelFa,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
+                    question.learningObjective?.let { obj ->
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = obj,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = question.difficulty.labelFa,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
                 }
             }
 
@@ -326,7 +568,8 @@ fun GeneratedQuestionCard(
                         onClick = {
                             if (!answered) {
                                 selectedOption = optIdx
-                                onAnswered(optIdx == question.correctOptionIndex)
+                                val right = optIdx == question.correctOptionIndex
+                                onOptionSelected?.invoke(optIdx, right) ?: onAnswered(right)
                             }
                         },
                         modifier = Modifier

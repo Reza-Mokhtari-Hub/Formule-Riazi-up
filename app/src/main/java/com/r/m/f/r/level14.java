@@ -66,7 +66,7 @@ public class level14 extends BaseActivity {
             score++;
             Toast.makeText(this, "آفرین! درست بود", Toast.LENGTH_SHORT).show();
         } else {
-            score = Math.max(0, score - 1);
+            score = Math.max(0, score - 2);
             Toast.makeText(this, "اشتباه! دوباره تلاش کن", Toast.LENGTH_SHORT).show();
         }
 

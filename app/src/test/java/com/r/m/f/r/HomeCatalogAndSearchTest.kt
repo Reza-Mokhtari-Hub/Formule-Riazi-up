@@ -21,21 +21,21 @@ class HomeCatalogAndSearchTest {
     fun catalogHasExact20SectionsWith16OriginalAnd4New() {
         val expectedOriginal = listOf(
             "فرمول انواع شکل",
-            "قانون بخش پذیری",
-            "واحد های اندازه گیری",
+            "قانون بخش‌پذیری",
+            "واحدهای اندازه‌گیری",
             "قدرمطلق",
             "اعداد مرکب",
             "اعداد اول",
             "شمارنده",
             "ب.م.م و ک.م.م",
-            "گسترده نویس",
+            "گسترده‌نویسی",
             "اول یا مرکب",
             "مشخصات اشکال",
             "تجزیه اعداد",
             "بزرگ و کوچک",
             "اول یا مرکب (بازی)",
             "نماد علمی",
-            "محاسبه گر جبری"
+            "محاسبه‌گر جبری"
         )
         val expectedNew = listOf(
             "کسرها",
@@ -143,6 +143,14 @@ class HomeCatalogAndSearchTest {
     @Test
     fun searchFindsBothOriginalAndNewSections() {
         assertTrue(SectionCatalog.filterSections("بخش پذيرى").any { it.id == SectionId.LEVEL_2 })
+        assertTrue(SectionCatalog.filterSections("بخش‌پذیری").any { it.id == SectionId.LEVEL_2 })
+        assertTrue(SectionCatalog.filterSections("بخشپذیری").any { it.id == SectionId.LEVEL_2 })
+        assertTrue(SectionCatalog.filterSections("واحدهای اندازه‌گیری").any { it.id == SectionId.LEVEL_3 })
+        assertTrue(SectionCatalog.filterSections("واحد های اندازه گیری").any { it.id == SectionId.LEVEL_3 })
+        assertTrue(SectionCatalog.filterSections("گسترده‌نویسی").any { it.id == SectionId.LEVEL_9 })
+        assertTrue(SectionCatalog.filterSections("گسترده نویس").any { it.id == SectionId.LEVEL_9 })
+        assertTrue(SectionCatalog.filterSections("محاسبه‌گر جبری").any { it.id == SectionId.LEVEL_16 })
+        assertTrue(SectionCatalog.filterSections("محاسبه گر جبری").any { it.id == SectionId.LEVEL_16 })
         assertTrue(SectionCatalog.filterSections("قدر\u200Cمطلق").map { it.id } == listOf(SectionId.LEVEL_4))
         assertTrue(SectionCatalog.filterSections("۱۵").any { it.id == SectionId.LEVEL_2 })
         assertTrue(SectionCatalog.filterSections("کسر").any { it.id == SectionId.LEVEL_17 })

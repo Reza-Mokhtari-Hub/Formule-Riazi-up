@@ -650,7 +650,7 @@ private fun FeedbackBanner(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = if (feedback.wasCorrect) "آفرین! پاسخ درست بود (+1)" else "اشتباه شد (−1)",
+                    text = if (feedback.wasCorrect) "آفرین! پاسخ درست بود (+1)" else "اشتباه شد (−2)",
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = fg
                 )

@@ -31,6 +31,7 @@ public class loginr extends AppCompatActivity {
         Animation fadeIn = AnimationUtils.loadAnimation(this, android.R.anim.fade_in);
         fadeIn.setDuration(1500);
         binding.mainCard.startAnimation(fadeIn);
+        binding.tvVersionName.setText("نسخه " + BuildConfig.VERSION_NAME);
 
         new Handler().postDelayed(() -> {
             startActivity(new Intent(loginr.this, HomeActivity.class));

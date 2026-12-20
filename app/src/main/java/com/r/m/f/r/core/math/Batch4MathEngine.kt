@@ -63,6 +63,8 @@ object PrimeQuizEngine {
     const val GAME_DURATION_SECONDS = 60
     const val MIN_NUMBER = 2
     const val MAX_NUMBER = 500
+    const val CORRECT_ANSWER_POINTS = 1
+    const val WRONG_ANSWER_PENALTY = 2
 
     val primesInRange: List<Int> = (MIN_NUMBER..MAX_NUMBER).filter { NumberTheoryEngine.isPrime(it.toLong()) }
     val compositesInRange: List<Int> = (4..MAX_NUMBER).filter { NumberTheoryEngine.isComposite(it.toLong()) }
@@ -133,7 +135,11 @@ object PrimeQuizEngine {
         val current = state.currentNumber
         val actuallyPrime = NumberTheoryEngine.isPrime(current.toLong())
         val isCorrect = chosenPrime == actuallyPrime
-        val newScore = if (isCorrect) state.score + 1 else (state.score - 1).coerceAtLeast(0)
+        val newScore = if (isCorrect) {
+            state.score + CORRECT_ANSWER_POINTS
+        } else {
+            (state.score - WRONG_ANSWER_PENALTY).coerceAtLeast(0)
+        }
         val newCorrect = if (isCorrect) state.correctCount + 1 else state.correctCount
         val proof = if (!actuallyPrime) NumberTheoryEngine.findFirstNontrivialFactorPair(current.toLong()) else null
 
