@@ -10,7 +10,7 @@ import com.r.m.f.r.feature.learning.LearningModuleActivity
 import com.r.m.f.r.feature.learning.LearningModuleId
 import com.r.m.f.r.feature.reference.ReferenceSectionActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionId
-import com.r.m.f.r.navigation.LegacyNavigator
+import com.r.m.f.r.navigation.AppNavigator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,9 +51,39 @@ class HomeCatalogAndSearchTest {
             "آمار و احتمال",
             "مجموعه‌ها و دسته‌بندی اعداد"
         )
-        assertEquals(28, SectionCatalog.allSections.size)
-        assertEquals(expectedOriginal, SectionCatalog.originalSections.map { it.title })
-        assertEquals(expectedNew, SectionCatalog.newSections.map { it.title })
+        val expectedV6 = listOf(
+            "شمارش و اعداد تا ۱۰۰",
+            "جمع و تفریق",
+            "ضرب، تقسیم و جدول ضرب",
+            "ساعت، زمان و تقویم",
+            "پول و خرید",
+            "شکل‌های هندسی و تقارن",
+            "اندازه‌گیری و تبدیل واحدها",
+            "محیط، مساحت و حجم ساده",
+            "تقریب و گرد کردن",
+            "نمودارهای دبستانی و داده",
+            "الگوهای تصویری و عددی دبستان",
+            "حل مسئله و راهبردها",
+            "بردارها و جابه‌جایی",
+            "هم‌نهشتی و تشابه مثلث‌ها",
+            "چندضلعی‌ها و زوایا",
+            "دایره و زاویه‌های دایره",
+            "حجم و مساحت سطح شکل‌های فضایی",
+            "اتحادهای جبری و تجزیه",
+            "کسرهای جبری ساده",
+            "نامعادله و بازه‌ها",
+            "دستگاه معادلات خطی",
+            "ریشه‌گیری، توان‌های گویا و مقایسه",
+            "اعداد گنگ و اعداد حقیقی",
+            "استدلال هندسی و اثبات",
+            "توابع مقدماتی و گراف"
+        )
+        assertEquals(53, SectionCatalog.allSections.size)
+        val allTitles = SectionCatalog.allSections.map { it.title }
+        assertEquals(expectedOriginal + expectedNew + expectedV6, allTitles)
+        assertEquals(16, SectionCatalog.allSections.count { it.sinceVersion == "1.0" })
+        assertEquals(12, SectionCatalog.allSections.count { it.sinceVersion == "4.0" })
+        assertEquals(25, SectionCatalog.allSections.count { it.sinceVersion == "6.0" })
     }
 
     @Test
@@ -86,58 +116,92 @@ class HomeCatalogAndSearchTest {
             SectionId.LEVEL_25 to LearningModuleActivity::class.java,
             SectionId.LEVEL_26 to LearningModuleActivity::class.java,
             SectionId.LEVEL_27 to LearningModuleActivity::class.java,
-            SectionId.LEVEL_28 to LearningModuleActivity::class.java
+            SectionId.LEVEL_28 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_29 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_30 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_31 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_32 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_33 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_34 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_35 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_36 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_37 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_38 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_39 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_40 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_41 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_42 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_43 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_44 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_45 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_46 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_47 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_48 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_49 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_50 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_51 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_52 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_53 to LearningModuleActivity::class.java
         )
-        assertEquals(28, SectionId.entries.size)
+        assertEquals(53, SectionId.entries.size)
         expectedTargets.forEach { (id, targetClass) ->
-            assertEquals(targetClass, LegacyNavigator.targetActivityFor(id))
+            assertEquals(targetClass, AppNavigator.targetActivityFor(id))
         }
-        assertEquals(level1::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_1))
-        assertEquals(level2::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_2))
-        assertEquals(level3::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_3))
-        assertEquals(level4::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_4))
-        assertEquals(level5::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_5))
-        assertEquals(level6::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_6))
-        assertEquals(level7::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_7))
-        assertEquals(level8::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_8))
-        assertEquals(level9::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_9))
-        assertEquals(level10::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_10))
-        assertEquals(level11::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_11))
-        assertEquals(level12::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_12))
-        assertEquals(level13::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_13))
-        assertEquals(level14::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_14))
-        assertEquals(level15::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_15))
-        assertEquals(level16::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_16))
 
-        assertEquals(ReferenceSectionId.GEOMETRY_FORMULAS, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_1))
-        assertEquals(ReferenceSectionId.DIVISIBILITY_RULES, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_2))
-        assertEquals(ReferenceSectionId.MEASUREMENT_UNITS, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_3))
-        assertEquals(ReferenceSectionId.ABSOLUTE_VALUE, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_4))
-        assertEquals(ReferenceSectionId.COMPOSITE_NUMBERS, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_5))
-        assertEquals(ReferenceSectionId.PRIME_NUMBERS, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_6))
-        assertEquals(ReferenceSectionId.DIVISORS, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_7))
-        assertEquals(ReferenceSectionId.GCD_LCM, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_8))
-        assertEquals(ReferenceSectionId.EXPANDED_FORM, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_9))
-        assertEquals(ReferenceSectionId.PRIME_CHECK, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_10))
-        assertEquals(ReferenceSectionId.POLYGON_PROPERTIES, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_11))
-        assertEquals(ReferenceSectionId.PRIME_FACTORIZATION, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_12))
-        assertEquals(ReferenceSectionId.NUMBER_COMPARISON, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_13))
-        assertEquals(ReferenceSectionId.PRIME_GAME, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_14))
-        assertEquals(ReferenceSectionId.SCIENTIFIC_NOTATION, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_15))
-        assertEquals(ReferenceSectionId.ALGEBRAIC_CALCULATOR, LegacyNavigator.referenceSectionIdFor(SectionId.LEVEL_16))
+        assertEquals(ReferenceSectionId.GEOMETRY_FORMULAS, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_1))
+        assertEquals(ReferenceSectionId.DIVISIBILITY_RULES, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_2))
+        assertEquals(ReferenceSectionId.MEASUREMENT_UNITS, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_3))
+        assertEquals(ReferenceSectionId.ABSOLUTE_VALUE, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_4))
+        assertEquals(ReferenceSectionId.COMPOSITE_NUMBERS, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_5))
+        assertEquals(ReferenceSectionId.PRIME_NUMBERS, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_6))
+        assertEquals(ReferenceSectionId.DIVISORS, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_7))
+        assertEquals(ReferenceSectionId.GCD_LCM, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_8))
+        assertEquals(ReferenceSectionId.EXPANDED_FORM, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_9))
+        assertEquals(ReferenceSectionId.PRIME_CHECK, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_10))
+        assertEquals(ReferenceSectionId.POLYGON_PROPERTIES, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_11))
+        assertEquals(ReferenceSectionId.PRIME_FACTORIZATION, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_12))
+        assertEquals(ReferenceSectionId.NUMBER_COMPARISON, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_13))
+        assertEquals(ReferenceSectionId.PRIME_GAME, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_14))
+        assertEquals(ReferenceSectionId.SCIENTIFIC_NOTATION, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_15))
+        assertEquals(ReferenceSectionId.ALGEBRAIC_CALCULATOR, AppNavigator.referenceSectionIdFor(SectionId.LEVEL_16))
 
-        assertEquals(LearningModuleId.FRACTIONS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_17))
-        assertEquals(LearningModuleId.DECIMALS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_18))
-        assertEquals(LearningModuleId.RATIO, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_19))
-        assertEquals(LearningModuleId.PERCENTAGE, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_20))
-        assertEquals(LearningModuleId.POWERS_ROOTS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_21))
-        assertEquals(LearningModuleId.INTEGERS_RATIONALS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_22))
-        assertEquals(LearningModuleId.ALGEBRA_EQUATIONS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_23))
-        assertEquals(LearningModuleId.PATTERNS_SEQUENCES, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_24))
-        assertEquals(LearningModuleId.LINES_ANGLES_TRIANGLES, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_25))
-        assertEquals(LearningModuleId.COORDINATE_GRAPHS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_26))
-        assertEquals(LearningModuleId.STATISTICS_PROBABILITY, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_27))
-        assertEquals(LearningModuleId.SETS_NUMBER_SYSTEMS, LegacyNavigator.learningModuleIdFor(SectionId.LEVEL_28))
+        assertEquals(LearningModuleId.FRACTIONS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_17))
+        assertEquals(LearningModuleId.DECIMALS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_18))
+        assertEquals(LearningModuleId.RATIO, AppNavigator.learningModuleIdFor(SectionId.LEVEL_19))
+        assertEquals(LearningModuleId.PERCENTAGE, AppNavigator.learningModuleIdFor(SectionId.LEVEL_20))
+        assertEquals(LearningModuleId.POWERS_ROOTS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_21))
+        assertEquals(LearningModuleId.INTEGERS_RATIONALS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_22))
+        assertEquals(LearningModuleId.ALGEBRA_EQUATIONS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_23))
+        assertEquals(LearningModuleId.PATTERNS_SEQUENCES, AppNavigator.learningModuleIdFor(SectionId.LEVEL_24))
+        assertEquals(LearningModuleId.LINES_ANGLES_TRIANGLES, AppNavigator.learningModuleIdFor(SectionId.LEVEL_25))
+        assertEquals(LearningModuleId.COORDINATE_GRAPHS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_26))
+        assertEquals(LearningModuleId.STATISTICS_PROBABILITY, AppNavigator.learningModuleIdFor(SectionId.LEVEL_27))
+        assertEquals(LearningModuleId.SETS_NUMBER_SYSTEMS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_28))
+        assertEquals(LearningModuleId.PRIMARY_COUNTING_100, AppNavigator.learningModuleIdFor(SectionId.LEVEL_29))
+        assertEquals(LearningModuleId.PRIMARY_ADD_SUB, AppNavigator.learningModuleIdFor(SectionId.LEVEL_30))
+        assertEquals(LearningModuleId.PRIMARY_MULT_DIV, AppNavigator.learningModuleIdFor(SectionId.LEVEL_31))
+        assertEquals(LearningModuleId.PRIMARY_CLOCK_TIME_CALENDAR, AppNavigator.learningModuleIdFor(SectionId.LEVEL_32))
+        assertEquals(LearningModuleId.PRIMARY_MONEY_SHOPPING, AppNavigator.learningModuleIdFor(SectionId.LEVEL_33))
+        assertEquals(LearningModuleId.PRIMARY_SHAPES_SYMMETRY, AppNavigator.learningModuleIdFor(SectionId.LEVEL_34))
+        assertEquals(LearningModuleId.PRIMARY_MEASUREMENT_UNITS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_35))
+        assertEquals(LearningModuleId.PRIMARY_PERIMETER_AREA_VOLUME, AppNavigator.learningModuleIdFor(SectionId.LEVEL_36))
+        assertEquals(LearningModuleId.PRIMARY_ROUNDING_ESTIMATION, AppNavigator.learningModuleIdFor(SectionId.LEVEL_37))
+        assertEquals(LearningModuleId.PRIMARY_CHARTS_DATA, AppNavigator.learningModuleIdFor(SectionId.LEVEL_38))
+        assertEquals(LearningModuleId.PRIMARY_PATTERNS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_39))
+        assertEquals(LearningModuleId.PRIMARY_PROBLEM_SOLVING, AppNavigator.learningModuleIdFor(SectionId.LEVEL_40))
+        assertEquals(LearningModuleId.MIDDLE_VECTORS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_41))
+        assertEquals(LearningModuleId.MIDDLE_CONGRUENCE_SIMILARITY, AppNavigator.learningModuleIdFor(SectionId.LEVEL_42))
+        assertEquals(LearningModuleId.MIDDLE_POLYGONS_ANGLES, AppNavigator.learningModuleIdFor(SectionId.LEVEL_43))
+        assertEquals(LearningModuleId.MIDDLE_CIRCLE_ANGLES, AppNavigator.learningModuleIdFor(SectionId.LEVEL_44))
+        assertEquals(LearningModuleId.MIDDLE_SOLID_VOLUME_SURFACE, AppNavigator.learningModuleIdFor(SectionId.LEVEL_45))
+        assertEquals(LearningModuleId.MIDDLE_ALGEBRA_IDENTITIES, AppNavigator.learningModuleIdFor(SectionId.LEVEL_46))
+        assertEquals(LearningModuleId.MIDDLE_ALGEBRAIC_FRACTIONS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_47))
+        assertEquals(LearningModuleId.MIDDLE_INEQUALITIES_INTERVALS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_48))
+        assertEquals(LearningModuleId.MIDDLE_LINEAR_SYSTEMS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_49))
+        assertEquals(LearningModuleId.MIDDLE_ROOTS_RATIONAL_POWERS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_50))
+        assertEquals(LearningModuleId.MIDDLE_IRRATIONAL_REALS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_51))
+        assertEquals(LearningModuleId.MIDDLE_GEOMETRIC_PROOF, AppNavigator.learningModuleIdFor(SectionId.LEVEL_52))
+        assertEquals(LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_53))
     }
 
     @Test
@@ -151,7 +215,7 @@ class HomeCatalogAndSearchTest {
         assertTrue(SectionCatalog.filterSections("گسترده نویس").any { it.id == SectionId.LEVEL_9 })
         assertTrue(SectionCatalog.filterSections("محاسبه‌گر جبری").any { it.id == SectionId.LEVEL_16 })
         assertTrue(SectionCatalog.filterSections("محاسبه گر جبری").any { it.id == SectionId.LEVEL_16 })
-        assertTrue(SectionCatalog.filterSections("قدر\u200Cمطلق").map { it.id } == listOf(SectionId.LEVEL_4))
+        assertTrue(SectionCatalog.filterSections("قدر\u200Cمطلق").any { it.id == SectionId.LEVEL_4 })
         assertTrue(SectionCatalog.filterSections("۱۵").any { it.id == SectionId.LEVEL_2 })
         assertTrue(SectionCatalog.filterSections("کسر").any { it.id == SectionId.LEVEL_17 })
         assertTrue(SectionCatalog.filterSections("تقریب").any { it.id == SectionId.LEVEL_18 })
@@ -176,8 +240,8 @@ class HomeCatalogAndSearchTest {
 
         vm.clearSearch()
         assertEquals("", vm.uiState.value.searchQuery)
-        assertEquals(28, vm.uiState.value.sections.size)
-        assertEquals("۲۸", SearchNormalizer.toPersianDigits(vm.uiState.value.sections.size))
+        assertEquals(53, vm.uiState.value.sections.size)
+        assertEquals("۵۳", SearchNormalizer.toPersianDigits(vm.uiState.value.sections.size))
     }
 
     @Test

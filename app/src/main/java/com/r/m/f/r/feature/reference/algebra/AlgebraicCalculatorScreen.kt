@@ -53,6 +53,7 @@ import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.reference.ShowStepsToggleChip
 
 private data class AlgebraSample(val expr: String, val vars: String, val label: String)
 
@@ -70,6 +71,7 @@ fun AlgebraicCalculatorScreen(
     var submittedExpr by rememberSaveable { mutableStateOf("2*a + 3*b - c") }
     var submittedVars by rememberSaveable { mutableStateOf("a=1, b=5, c=4") }
     var hasSubmitted by rememberSaveable { mutableStateOf(true) }
+    var showSteps by rememberSaveable { mutableStateOf(true) }
 
     val evalResult = if (hasSubmitted) {
         Batch4MathEngine.evaluateAlgebraicExpression(submittedExpr, submittedVars)
@@ -242,42 +244,56 @@ fun AlgebraicCalculatorScreen(
                 }
 
                 item(key = "steps_header") {
-                    Text(
-                        text = stringResource(R.string.algebra_steps_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.algebra_steps_title),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ShowStepsToggleChip(
+                            showSteps = showSteps,
+                            onToggle = { showSteps = !showSteps },
+                            testTag = "algebra_show_steps_toggle"
+                        )
+                    }
                 }
 
-                itemsIndexed(res.stepsFa) { index, step ->
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(Spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                if (showSteps) {
+                    itemsIndexed(res.stepsFa) { index, step ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = semantic.infoContainer
+                            Row(
+                                modifier = Modifier.padding(Spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                             ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = semantic.infoContainer
+                                ) {
+                                    Text(
+                                        text = NumberFormatter.formatInt(index + 1, numberStyle),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = semantic.onInfoContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
                                 Text(
-                                    text = NumberFormatter.formatInt(index + 1, numberStyle),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = semantic.onInfoContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    text = NumberFormatter.formatDigits(step, numberStyle),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
-                            Text(
-                                text = NumberFormatter.formatDigits(step, numberStyle),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
-                            )
                         }
                     }
                 }

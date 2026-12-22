@@ -255,3 +255,68 @@ fun DecimalNumberLineDiagram(
         }
     }
 }
+
+@Composable
+fun DecimalRoundingDiagram(
+    original: String,
+    rounded: String,
+    targetPlaceLabel: String,
+    decidingDigit: Int,
+    modifier: Modifier = Modifier
+) {
+    val roundsUp = decidingDigit >= 5
+    val accent = if (roundsUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "تقریب تا جایگاه $targetPlaceLabel",
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                com.r.m.f.r.core.components.MathTypeset(
+                    expression = "$original ≈ $rounded",
+                    color = accent
+                )
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(26.dp)
+                ) {
+                    val pad = 12.dp.toPx()
+                    val y = size.height / 2f
+                    val usable = (size.width - pad * 2f).coerceAtLeast(1f)
+                    drawLine(accent.copy(alpha = 0.25f), Offset(pad, y), Offset(size.width - pad, y), strokeWidth = 6.dp.toPx())
+                    val midX = pad + usable * 0.5f
+                    drawLine(accent, Offset(midX, 2.dp.toPx()), Offset(midX, size.height - 2.dp.toPx()), strokeWidth = 2.dp.toPx())
+                    val digitFrac = (decidingDigit.coerceIn(0, 9) / 9f)
+                    val dx = pad + usable * digitFrac
+                    drawCircle(color = accent, radius = 7.dp.toPx(), center = Offset(dx, y))
+                }
+            }
+            Text(
+                text = if (roundsUp) {
+                    "رقم تصمیم‌گیرنده $decidingDigit است (۵ یا بیشتر) ← یک واحد به جایگاه $targetPlaceLabel اضافه می‌شود."
+                } else {
+                    "رقم تصمیم‌گیرنده $decidingDigit است (کمتر از ۵) ← رقم جایگاه $targetPlaceLabel ثابت می‌ماند."
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}

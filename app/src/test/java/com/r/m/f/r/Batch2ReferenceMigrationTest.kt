@@ -6,7 +6,7 @@ import com.r.m.f.r.core.math.RangeValidationResult
 import com.r.m.f.r.feature.home.SectionId
 import com.r.m.f.r.feature.reference.ReferenceSectionActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionId
-import com.r.m.f.r.navigation.LegacyNavigator
+import com.r.m.f.r.navigation.AppNavigator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -186,28 +186,27 @@ class Batch2ReferenceMigrationTest {
     }
 
     // -------------------------------------------------------------------------
-    // Navigation & Fallback Tests
+    // Navigation & Route Mapping Tests
     // -------------------------------------------------------------------------
     @Test
-    fun batch2NavigationRoutesToComposeWithLegacyFallbacks() {
+    fun batch2NavigationRoutesToComposeViaAppNavigator() {
         val mappings = listOf(
-            SectionId.LEVEL_4 to ReferenceSectionId.ABSOLUTE_VALUE to level4::class.java,
-            SectionId.LEVEL_5 to ReferenceSectionId.COMPOSITE_NUMBERS to level5::class.java,
-            SectionId.LEVEL_6 to ReferenceSectionId.PRIME_NUMBERS to level6::class.java,
-            SectionId.LEVEL_7 to ReferenceSectionId.DIVISORS to level7::class.java
+            SectionId.LEVEL_4 to ReferenceSectionId.ABSOLUTE_VALUE,
+            SectionId.LEVEL_5 to ReferenceSectionId.COMPOSITE_NUMBERS,
+            SectionId.LEVEL_6 to ReferenceSectionId.PRIME_NUMBERS,
+            SectionId.LEVEL_7 to ReferenceSectionId.DIVISORS
         )
-        mappings.forEach { (pair, fallbackClass) ->
-            val (sectionId, refId) = pair
+        mappings.forEach { (sectionId, refId) ->
             assertEquals(refId, ReferenceSectionId.fromSectionId(sectionId))
             assertEquals(refId, ReferenceSectionId.fromWireId(refId.wireId))
-            assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(sectionId))
-            assertEquals(fallbackClass, LegacyNavigator.fallbackActivityFor(sectionId))
+            assertEquals(refId, AppNavigator.referenceSectionIdFor(sectionId))
+            assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(sectionId))
         }
 
-        // All original sections 1..16 now route to Compose with preserved legacy fallbacks
-        assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(SectionId.LEVEL_13))
-        assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(SectionId.LEVEL_16))
-        assertEquals(level13::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_13))
-        assertEquals(level16::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_16))
+        // All original sections 1..16 route cleanly to Compose ReferenceSectionActivity
+        assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(SectionId.LEVEL_13))
+        assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(SectionId.LEVEL_16))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_4))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_7))
     }
 }

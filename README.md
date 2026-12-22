@@ -23,8 +23,8 @@
 ## ویژگی‌های کلیدی نسخهٔ ۵.۰
 
 - **۲۸ بخش آموزشی کامل** (۱۶ بخش مرجع/محاسباتی اصلی + ۴ بخش یادگیری پایه + ۸ بخش توسعهٔ متوسطه اول)
-- **معماری تمام‌Compose + Material 3** با حفظ کامل `level1` تا `level16` (Java/XML) به‌عنوان مسیر پشتیبان (Legacy Fallback) در `LegacyNavigator`
-- **تم صورتی حرفه‌ای (Premium Pink Material 3)**: حالت روشن، تاریک و هماهنگ با سیستم، ۴ سطح اندازهٔ متن (`کوچک`، `معمولی`، `بزرگ`، `خیلی بزرگ`) و انتخاب نمایش ارقام به شکل **فارسی** یا **انگلیسی**
+- **معماری تمام‌Compose + Material 3** با مسیرهای تایپ‌امن در `AppNavigator` و شروع سریع از طریق Android `SplashScreen` بدون تاخیر مصنوعی
+- **تم صورتی حرفه‌ای (Premium Pink Material 3)**: حالت روشن، تاریک و هماهنگ با سیستم (ذخیره‌سازی DataStore به‌همراه آینهٔ شروع بدون مسدود کردن نخ اصلی)، ۴ سطح اندازهٔ متن (`کوچک`، `معمولی`، `بزرگ`، `خیلی بزرگ`) و انتخاب نمایش ارقام به شکل **فارسی** یا **انگلیسی**
 - **جهت‌گذاری استاندارد ریاضی (Strict LTR داخل UI راست‌به‌چپ RTL)**: تمام فرمول‌های جبری، معادلات، کسرها، اعداد منفی، واحدهای تبدیل و اشکال هندسی بدون به‌هم‌ریختگی جهت‌نما نمایش داده می‌شوند
 - **دقت محاسباتی بالا بدون خطای ممیز شناور (`Double`)**: استفاده از `BigDecimal`، `BigInteger` و کسرهای دقیق (`Rational`) در محاسبات هندسی، مبدل یکاها، مقایسهٔ اعداد، نماد علمی و ارزیاب عبارت‌های جبری
 - **صددرصد آفلاین و بدون مجوز حساس**: بدون درخواست مجوز اینترنت، موقعیت مکانی، دوربین یا دسترسی به فایل‌ها در `AndroidManifest.xml`
@@ -107,16 +107,18 @@
 
 ## معماری فنی و ساختار پروژه
 
-- **زبان‌ها:** Kotlin `2.0.21` (رابط کاربری، موتورهای ریاضی و تمرین) + Java/XML (نگهداری کامل `level1..level16` برای سازگاری و fallback)
-- **رابط کاربری:** Jetpack Compose BOM `2024.12.01` + Material 3 + Material Icons Extended
-- **ذخیره‌سازی محلی:** AndroidX DataStore Preferences (`settings_preferences` و `formula_riazi_practice_history`)
-- **ناوبری:** `HomeActivity` ← `LegacyNavigator` ← `ReferenceSectionActivity` (برای `LEVEL_1..16`) و `LearningModuleActivity` (برای `LEVEL_17..28`) و `SettingsActivity`
+- **زبان و رابط کاربری:** Kotlin `2.0.21` + Jetpack Compose BOM `2024.12.01` + Material 3 + Material Icons Extended + AndroidX `core-splashscreen`
+- **تایپوگرافی استاندارد و یکپارچه:** فونت **Vazirmatn** (چهار وزن `Regular / Medium / SemiBold / Bold` با پوشش کامل فارسی و اعداد فارسی) و **JetBrains Mono** (برای نمادها و فرمول‌های ریاضی با جهت‌گذاری `LTR`)
+- **ذخیره‌سازی محلی و پشتیبان‌گیری:** AndroidX DataStore Preferences (`formula_riazi_settings` و `formula_riazi_practice_history`) + قوانین پشتیبان‌گیری واقعی در `backup_rules.xml` و `data_extraction_rules.xml`
+- **ناوبری:** `HomeActivity` ← `AppNavigator` ← `ReferenceSectionActivity` (برای `LEVEL_1..16`) و `LearningModuleActivity` (برای `LEVEL_17..28`) و `SettingsActivity` (با مدیریت ایمن شناسه‌های نامعتبر)
+- **آیکون تطبیقی Android 13+:** لایهٔ `<monochrome>` اختصاصی در `mipmap-anydpi-v26` برای پشتیبانی از آیکون‌های تم‌دار (Themed Icons)
 - **پیکربندی بیلد (`app/build.gradle`):**
   - `applicationId`: `com.r.m.f.r`
   - `namespace`: `com.r.m.f.r`
   - `minSdk`: `21` | `targetSdk`: `36` | `compileSdk`: `36`
   - `versionCode`: `13` | `versionName`: `"5.0"`
-  - `BuildConfig`: فعال (`BuildConfig.VERSION_NAME`)
+  - `minifyEnabled` و `shrinkResources`: فعال در نسخهٔ `release` همراه با `app/proguard-rules.pro`
+  - `BuildConfig`: فعال (`BuildConfig.VERSION_NAME`) به‌عنوان تنها مرجع نام نسخه
 
 ---
 
@@ -142,9 +144,9 @@
 ./gradlew :app:bundleRelease
 ```
 
-### نکات مهم انتشار در مارکت‌ها (مایکت و …)
-1. اپلیکیشن هیچ کلید خصوصی انتشار (Release Keystore) در مخزن ذخیره نمی‌کند و خروجی `assembleRelease` / `bundleRelease` پیش‌فرض **بدون امضا (Unsigned)** است.
-2. برای انتشار در مارکت‌هایی مانند مایکت، امضای خروجی نهایی باید حتماً روی سیستم امن توسعه‌دهنده با **کلید خصوصی اختصاصی انتشار (Release keystore متعلق به اپلیکیشن منتشرشدهٔ قبلی)** انجام شود (امضای `debug.keystore` از نظر مارکت‌ها پذیرفته نمی‌شود).
+### نکات مهم امضا و انتشار در مارکت‌ها (مایکت و …)
+1. اپلیکیشن هیچ کلید خصوصی انتشار (Release Keystore) در مخزن ذخیره نمی‌کند (`*.keystore*` و `keystore.properties` در `.gitignore` مسدود هستند) و خروجی `assembleRelease` / `bundleRelease` پیش‌فرض **بدون امضا (Unsigned)** است.
+2. برای ساخت نسخهٔ نهایی امضاشده جهت انتشار در مارکت‌هایی مانند مایکت، از `Generate Signed App Bundle / APK` در Android Studio یا ابزار `apksigner` / `jarsigner` با **کلید خصوصی اختصاصی انتشار** (متعلق به نسخه‌های پیشین برنامه) روی سیستم امن خود استفاده کنید؛ هرگز کلید یا رمز آن را در Git کامیت نکنید.
 3. بستهٔ برنامه (`com.r.m.f.r`) و `versionCode` (`13`) برای به‌روزرسانی روی نسخهٔ پیشین (`4.0` با `versionCode = 12`) تنظیم شده است.
 
 ---
@@ -170,13 +172,16 @@
 
 ---
 
-## طراح و وضعیت مجوز
+## طراح، مجوزها و منابع فونت
 
 - **طراح و توسعه‌دهنده:** رضا مختاری
-- **مجوز (License):** هنوز فایل مجوز متن‌باز (`LICENSE`) توسط دارندهٔ حق نشر برای این مخزن تعیین و منتشر نشده است.
+- **مجوز کد منبع (License):** هنوز فایل مجوز متن‌باز (`LICENSE`) توسط دارندهٔ حق نشر برای این مخزن تعیین و منتشر نشده است.
+- **فونت‌های همراه برنامه (SIL Open Font License 1.1):**
+  - **Vazirmatn** (اثر صابر راستی‌کردار) — تحت مجوز آزاد **SIL OFL 1.1**
+  - **JetBrains Mono** (اثر JetBrains) — تحت مجوز آزاد **SIL OFL 1.1**
 
 ---
 
 ## English Summary
 
-**Formule Riazi (`فرمول ریاضی`) 5.0** is an offline-first native Android mathematics learning and reference application (`com.r.m.f.r`) designed for elementary through 9th-grade students. Rebuilt incrementally on **Kotlin, Jetpack Compose, and Material 3** while preserving all 16 legacy Java/XML `level1..level16` fallbacks, version `5.0` (`versionCode 13`) expands the catalog to **28 interactive educational sections** (16 reference/tool modules + 12 structured learning modules). Key technical highlights include high-precision `BigDecimal`/`BigInteger`/rational math engines, an expanded Geometry library with 23-shape interactive explorer and Canvas diagrams (`LEVEL_1`), full Polygon & 3D Solid properties with inclusive quadrilateral hierarchy (`LEVEL_11`), a 9-dimension exact unit converter (`LEVEL_3`), `-2` wrong-answer penalty alignment in the Prime/Composite game (`LEVEL_14`), and a shared parameterized `PracticeEngine` with **452+ non-repeating templates** backed by permanent DataStore history.
+**Formule Riazi (`فرمول ریاضی`) 5.0** is an offline-first native Android mathematics learning and reference application (`com.r.m.f.r`) designed for elementary through 9th-grade students. Built purely on **Kotlin, Jetpack Compose, and Material 3** with `AppNavigator` routing and Android `SplashScreen` cold-start coordination, version `5.0` (`versionCode 13`) offers **28 interactive educational sections** (16 reference/tool modules + 12 structured learning modules). Key technical highlights include R8 release code & resource shrinking, non-blocking startup settings hydration, genuine multi-weight Vazirmatn & JetBrains Mono fonts (SIL OFL 1.1), Android 13+ monochrome adaptive icon support, DataStore backup/device-transfer rules, high-precision `BigDecimal`/`BigInteger`/rational math engines, and a shared parameterized `PracticeEngine` with **452+ non-repeating templates**.

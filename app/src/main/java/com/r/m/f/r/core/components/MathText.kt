@@ -19,11 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +35,59 @@ import com.r.m.f.r.core.design.Spacing
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.core.theme.PersianFontFamily
+
+internal data class MathFontRun(
+    val text: String,
+    val usePersianFont: Boolean
+)
+
+internal fun isPersianMathGlyph(ch: Char): Boolean =
+    ch in '\u0600'..'\u06FF' ||
+        ch in '\u0750'..'\u077F' ||
+        ch in '\uFB50'..'\uFDFF' ||
+        ch in '\uFE70'..'\uFEFF' ||
+        ch == '\u200C' ||
+        ch == '\u200D'
+
+/**
+ * Splits a math string into runs so Persian digits/words render with Vazirmatn
+ * while math symbols, variables, and ASCII digits keep JetBrains Mono.
+ */
+internal fun splitMathFontRuns(text: String): List<MathFontRun> {
+    if (text.isEmpty()) return emptyList()
+    val runs = mutableListOf<MathFontRun>()
+    var currentIsPersian = isPersianMathGlyph(text[0])
+    var start = 0
+    for (i in 1 until text.length) {
+        val nextIsPersian = isPersianMathGlyph(text[i])
+        if (nextIsPersian != currentIsPersian) {
+            runs.add(MathFontRun(text.substring(start, i), currentIsPersian))
+            currentIsPersian = nextIsPersian
+            start = i
+        }
+    }
+    runs.add(MathFontRun(text.substring(start), currentIsPersian))
+    return runs
+}
+
+internal fun buildMathAnnotatedString(text: String): AnnotatedString {
+    val runs = splitMathFontRuns(text)
+    if (runs.none { it.usePersianFont }) {
+        return AnnotatedString(text)
+    }
+    return buildAnnotatedString {
+        for (run in runs) {
+            if (run.usePersianFont) {
+                withStyle(SpanStyle(fontFamily = PersianFontFamily)) {
+                    append(run.text)
+                }
+            } else {
+                append(run.text)
+            }
+        }
+    }
+}
 
 /**
  * Renders mathematical numbers or expressions strictly LTR inside the Persian RTL UI
@@ -54,9 +111,10 @@ fun MathExpressionText(
 ) {
     val numberStyle = LocalNumberStyle.current
     val rendered = if (localizeDigits) NumberFormatter.formatDigits(expression, numberStyle) else expression
+    val styledText = buildMathAnnotatedString(rendered)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Text(
-            text = rendered,
+            text = styledText,
             modifier = modifier,
             color = color,
             textAlign = textAlign,
@@ -114,10 +172,9 @@ fun MathFormulaContainer(
                 modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
                 contentAlignment = Alignment.Center
             ) {
-                MathExpressionText(
+                MathTypeset(
                     expression = expression,
-                    color = contentColor,
-                    textAlign = TextAlign.Center
+                    color = contentColor
                 )
             }
         }
@@ -156,21 +213,22 @@ fun NumericInputField(
     keyboardType: KeyboardType = KeyboardType.Decimal,
     supportingText: String? = null
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        singleLine = true,
-        enabled = enabled,
-        isError = isError,
-        supportingText = supportingText?.let { { Text(it) } },
-        shape = MaterialTheme.shapes.small,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(
-            fontFamily = MathFontFamily,
-            color = MaterialTheme.colorScheme.onSurface,
-            textDirection = TextDirection.Ltr
-        ),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        val hasPersianInput = value.any(::isPersianMathGlyph)
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            singleLine = true,
+            enabled = enabled,
+            isError = isError,
+            supportingText = supportingText?.let { { Text(it) } },
+            shape = MaterialTheme.shapes.small,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                fontFamily = if (hasPersianInput) PersianFontFamily else MathFontFamily,
+                color = MaterialTheme.colorScheme.onSurface,
+                textDirection = TextDirection.Ltr
+            ),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

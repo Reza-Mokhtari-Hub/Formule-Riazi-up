@@ -41,8 +41,28 @@ enum class NumberStyle(val key: String) {
     }
 }
 
+enum class DecimalSeparator(val key: String, val symbol: String, val labelFa: String) {
+    SLASH("slash", "/", "ممیز ایرانی (/) مثل ۳/۱۴"),
+    DOT("dot", ".", "ممیز نقطه (.) مثل 3.14");
+
+    companion object {
+        fun fromKey(key: String?): DecimalSeparator =
+            entries.firstOrNull { it.key == key } ?: SLASH
+    }
+}
+
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val fontScale: FontScaleOption = FontScaleOption.NORMAL,
-    val numberStyle: NumberStyle = NumberStyle.PERSIAN
+    val numberStyle: NumberStyle = NumberStyle.PERSIAN,
+    val decimalSeparator: DecimalSeparator = DecimalSeparator.SLASH,
+    val soundEnabled: Boolean = true,
+    val hapticsEnabled: Boolean = true,
+    val dailyGoal: Int = 2,
+    val largeButtonsMode: Boolean = false,
+    val studentGrade: Int = 4,
+    val studentNickname: String = "",
+    val onboardingCompleted: Boolean = false,
+    val lastOpenedSectionId: String? = null,
+    val lastOpenedLessonId: String? = null
 )

@@ -16,7 +16,7 @@ import com.r.m.f.r.feature.learning.LearningContentRepository
 import com.r.m.f.r.feature.learning.LearningModuleActivity
 import com.r.m.f.r.feature.learning.LearningModuleId
 import com.r.m.f.r.feature.learning.practice.Phase8PracticeTemplates
-import com.r.m.f.r.navigation.LegacyNavigator
+import com.r.m.f.r.navigation.AppNavigator
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +29,7 @@ import kotlin.random.Random
 
 class Phase8ExpansionTest {
 
-    private val phase8Modules = LearningModuleId.entries.filter { it.isPhase8Module }
+    private val phase8Modules = LearningModuleId.entries.filter { it.isPhase8Module && !it.isPhase6V6Module }
 
     @Test
     fun exactRationalArithmeticAndComparisonWork() {
@@ -137,7 +137,16 @@ class Phase8ExpansionTest {
             assertTrue("Too few workedExamples for $moduleId", module.workedExamples.size >= 2)
 
             val templates = Phase8PracticeTemplates.templatesFor(moduleId)
-            assertEquals("Expected exactly 30 templates for $moduleId", 30, templates.size)
+            val expectedCount = when (moduleId) {
+                LearningModuleId.ALGEBRA_EQUATIONS,
+                LearningModuleId.PATTERNS_SEQUENCES,
+                LearningModuleId.LINES_ANGLES_TRIANGLES,
+                LearningModuleId.COORDINATE_GRAPHS,
+                LearningModuleId.STATISTICS_PROBABILITY,
+                LearningModuleId.SETS_NUMBER_SYSTEMS -> 40
+                else -> 30
+            }
+            assertEquals("Expected exactly $expectedCount templates for $moduleId", expectedCount, templates.size)
             totalTemplates += templates.size
 
             val rng = Random(2026)
@@ -152,7 +161,7 @@ class Phase8ExpansionTest {
                 }
             }
         }
-        assertEquals(240, totalTemplates)
+        assertEquals(300, totalTemplates)
     }
 
     @Test
@@ -170,7 +179,8 @@ class Phase8ExpansionTest {
                     templates = templates,
                     history = backend,
                     count = 8,
-                    random = rng
+                    random = rng,
+                    recordToHistory = true
                 )
                 assertEquals("Expected 8 questions in session $sessionIdx for $moduleId", 8, session.size)
                 session.forEach { q ->
@@ -217,10 +227,11 @@ class Phase8ExpansionTest {
 
     @Test
     fun all28SectionsRouteAndSearchCleanlyWithUniqueIds() {
-        assertEquals(28, SectionCatalog.allSections.size)
-        assertEquals(28, SectionCatalog.allSections.map { it.id }.toSet().size)
-        assertEquals(12, SectionCatalog.newSections.size)
-        assertEquals(12, LearningContentRepository.allModules().size)
+        assertEquals(53, SectionCatalog.allSections.size)
+        assertEquals(53, SectionCatalog.allSections.map { it.id }.toSet().size)
+        assertEquals(12, SectionCatalog.allSections.count { it.sinceVersion == "4.0" })
+        assertEquals(25, SectionCatalog.allSections.count { it.sinceVersion == "6.0" })
+        assertEquals(37, LearningContentRepository.allModules().size)
 
         listOf(
             SectionId.LEVEL_21 to "توان",
@@ -232,8 +243,8 @@ class Phase8ExpansionTest {
             SectionId.LEVEL_27 to "احتمال",
             SectionId.LEVEL_28 to "مجموعه"
         ).forEach { (id, keyword) ->
-            assertEquals(LearningModuleActivity::class.java, LegacyNavigator.targetActivityFor(id))
-            assertNotNull(LegacyNavigator.learningModuleIdFor(id))
+            assertEquals(LearningModuleActivity::class.java, AppNavigator.targetActivityFor(id))
+            assertNotNull(AppNavigator.learningModuleIdFor(id))
             assertTrue("Search keyword '$keyword' did not match $id", SectionCatalog.filterSections(keyword).any { it.id == id })
         }
     }

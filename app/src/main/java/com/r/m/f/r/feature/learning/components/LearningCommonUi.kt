@@ -52,16 +52,30 @@ fun RenderVisualSpec(visual: VisualSpec) {
             FractionBarDiagram(visual.numerator, visual.denominator, visual.label)
         is VisualSpec.FractionCompareSpec ->
             FractionCompareDiagram(visual.leftNum, visual.leftDen, visual.rightNum, visual.rightDen, visual.operator)
+        is VisualSpec.FractionNumberLineSpec ->
+            FractionNumberLineDiagram(visual.numerator, visual.denominator, visual.maxWhole, visual.label)
+        is VisualSpec.FractionOfAmountSpec ->
+            FractionOfAmountDiagram(visual.numerator, visual.denominator, visual.totalAmount, visual.label)
         is VisualSpec.DecimalPlaceSpec ->
             DecimalPlaceValueTable(visual.number, visual.highlightZeroNote)
         is VisualSpec.DecimalNumberLineSpec ->
             DecimalNumberLineDiagram(visual.value, visual.start, visual.end)
+        is VisualSpec.DecimalRoundingSpec ->
+            DecimalRoundingDiagram(visual.original, visual.rounded, visual.targetPlaceLabel, visual.decidingDigit)
         is VisualSpec.RatioBarSpec ->
             RatioBarDiagram(visual.left, visual.right, visual.leftLabel, visual.rightLabel)
         is VisualSpec.ProportionTableSpec ->
             ProportionTableDiagram(visual.topHeader, visual.bottomHeader, visual.columns)
+        is VisualSpec.InverseProportionBarSpec ->
+            InverseProportionDiagram(visual.workers1, visual.days1, visual.workers2, visual.days2, visual.label)
+        is VisualSpec.ScaleMapDiagramSpec ->
+            ScaleMapDiagram(visual.mapCm, visual.realMeters, visual.scalePerCm, visual.label)
         is VisualSpec.PercentageGridSpec ->
             PercentageGridDiagram(visual.percent.toFloat(), visual.label)
+        is VisualSpec.PercentPieChartSpec ->
+            PercentPieChartDiagram(visual.slices, visual.label)
+        is VisualSpec.PercentChangeBarSpec ->
+            PercentChangeBarDiagram(visual.oldValue, visual.newValue, visual.label)
         is VisualSpec.SquareRootBracketSpec ->
             SquareRootBracketDiagram(visual)
         is VisualSpec.IntegerNumberLineSpec ->
@@ -70,19 +84,82 @@ fun RenderVisualSpec(visual: VisualSpec) {
             BalanceEquationDiagram(visual)
         is VisualSpec.PatternSequenceSpec ->
             PatternSequenceDiagram(visual)
+        is VisualSpec.AlgebraTilesSpec ->
+            AlgebraTilesDiagram(visual)
+        is VisualSpec.EquationStepsSpec ->
+            EquationStepsDiagram(visual)
+        is VisualSpec.FiguralPatternSpec ->
+            FiguralPatternDiagram(visual)
+        is VisualSpec.SequenceDifferenceSpec ->
+            SequenceDifferenceDiagram(visual)
         is VisualSpec.AngleDiagramSpec ->
             AngleDiagramView(visual)
         is VisualSpec.CoordinatePointSpec ->
             CoordinatePointsDiagram(visual)
+        is VisualSpec.ParallelTransversalSpec ->
+            ParallelTransversalDiagram(visual)
+        is VisualSpec.TriangleDiagramSpec ->
+            TriangleDiagramView(visual)
+        is VisualSpec.RightTrianglePythagorasSpec ->
+            RightTrianglePythagorasDiagram(visual)
+        is VisualSpec.LinearGraphSpec ->
+            LinearGraphDiagram(visual)
         is VisualSpec.BarChartSpec ->
             BarChartDiagram(visual)
         is VisualSpec.VennDiagramSpec ->
             VennDiagramView(visual)
+        is VisualSpec.FrequencyTableSpec ->
+            FrequencyTableDiagram(visual)
+        is VisualSpec.ProbabilitySpinnerSpec ->
+            ProbabilitySpinnerDiagram(visual)
+        is VisualSpec.NumberSystemNestedSpec ->
+            NumberSystemNestedDiagram(visual)
+        is VisualSpec.SetOperationVennSpec ->
+            SetOperationVennDiagram(visual)
+        is VisualSpec.ObjectGroupCountSpec ->
+            ObjectGroupCountDiagram(visual)
+        is VisualSpec.TenBlocksSpec ->
+            TenBlocksDiagram(visual)
+        is VisualSpec.FrogHopLineSpec ->
+            FrogHopLineDiagram(visual)
+        is VisualSpec.ColumnArithmeticSpec ->
+            ColumnArithmeticDiagram(visual)
+        is VisualSpec.DotArraySpec ->
+            DotArrayDiagram(visual)
+        is VisualSpec.EqualSharingSpec ->
+            EqualSharingDiagram(visual)
+        is VisualSpec.AnalogClockSpec ->
+            AnalogClockDiagram(visual)
+        is VisualSpec.CoinBagSpec ->
+            CoinBagDiagram(visual)
+        is VisualSpec.ShapeSymmetrySpec ->
+            ShapeSymmetryDiagram(visual)
+        is VisualSpec.RulerMeasureSpec ->
+            RulerMeasureDiagram(visual)
+        is VisualSpec.RectangleGridAreaSpec ->
+            RectangleGridAreaDiagram(visual)
+        is VisualSpec.VectorArrowSpec ->
+            VectorArrowDiagram(visual)
+        is VisualSpec.CircleArcAngleSpec ->
+            CircleArcAngleDiagram(visual)
+        is VisualSpec.IntervalLineSpec ->
+            IntervalLineDiagram(visual)
+        is VisualSpec.SolidShapeSpec ->
+            SolidShapeDiagram(visual)
+        is VisualSpec.DualLineSystemSpec ->
+            DualLineSystemDiagram(visual)
     }
 }
 
 @Composable
-fun LessonCard(lesson: LessonItem, modifier: Modifier = Modifier) {
+fun LessonCard(
+    lesson: LessonItem,
+    modifier: Modifier = Modifier,
+    isStudied: Boolean = false,
+    onToggleStudied: ((Boolean) -> Unit)? = null
+) {
+    val semantic = LocalSemanticColors.current
+    val numberStyle = LocalNumberStyle.current
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -93,13 +170,33 @@ fun LessonCard(lesson: LessonItem, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = lesson.title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = semantic.primaryText,
+                    modifier = Modifier.weight(1f)
+                )
+                lesson.gradeLabel?.let { grade ->
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = NumberFormatter.formatDigits(grade, numberStyle),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+            }
             Text(
-                text = lesson.title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = LocalSemanticColors.current.primaryText
-            )
-            Text(
-                text = lesson.explanation,
+                text = NumberFormatter.formatDigits(lesson.explanation, numberStyle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -108,6 +205,51 @@ fun LessonCard(lesson: LessonItem, modifier: Modifier = Modifier) {
             }
             lesson.visual?.let { visual ->
                 RenderVisualSpec(visual)
+            }
+            lesson.commonMistake?.let { mistake ->
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "اشتباه رایج: ${NumberFormatter.formatDigits(mistake, numberStyle)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(Spacing.sm)
+                    )
+                }
+            }
+            lesson.realLifeUse?.let { life ->
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "کاربرد در زندگی: ${NumberFormatter.formatDigits(life, numberStyle)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.padding(Spacing.sm)
+                    )
+                }
+            }
+            if (onToggleStudied != null) {
+                FilledTonalButton(
+                    onClick = { onToggleStudied(!isStudied) },
+                    modifier = Modifier.heightIn(min = Spacing.minTouchTarget)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = if (isStudied) semantic.success else MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = if (isStudied) "مطالعه شد ✓" else "ثبت مطالعه درس",
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                }
             }
         }
     }

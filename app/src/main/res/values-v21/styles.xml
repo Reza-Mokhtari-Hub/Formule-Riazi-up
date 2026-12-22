@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme1" parent="Theme.FormulaRiazi" />
-    <style name="CustomButton" parent="Widget.FormulaRiazi.Button.Primary" />
-</resources>

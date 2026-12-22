@@ -688,7 +688,7 @@ object Phase4TemplatesPart1 {
             )
         },
         // 29. Word problem: remaining fraction of cake/ribbon
-        QuestionTemplate("frac_t29", "fractions", "word", DifficultyLevel.MEDIUM) { r ->
+        QuestionTemplate("frac_t29", "fractions", "word", DifficultyLevel.HARD) { r ->
             val (n1, d1) = nonZeroCoprimePairs(r, 6)
             var p2 = nonZeroCoprimePairs(r, 6)
             val r1 = Rational.of(n1.toLong(), d1.toLong())
@@ -700,7 +700,7 @@ object Phase4TemplatesPart1 {
             val eaten = (FractionMath.calculate(r1, r2, FractionOp.ADD) as MathResult.Success).value.result
             val left = (FractionMath.calculate(Rational.of(1, 1), eaten, FractionOp.SUBTRACT) as MathResult.Success).value.result
             q(
-                "frac_t29", LearningModuleId.FRACTIONS, "word", DifficultyLevel.MEDIUM,
+                "frac_t29", LearningModuleId.FRACTIONS, "word", DifficultyLevel.HARD,
                 PracticeEngine.commutativeFingerprint("cake_left", r1.toDisplayString(), r2.toDisplayString()),
                 "دانش‌آموزی ${r1.toDisplayString()} یک نوار کاغذی را رنگ کرد و سپس ${r2.toDisplayString()} آن را برید. چه کسری از نوار باقی مانده است؟",
                 "1 - (${r1.toDisplayString()} + ${r2.toDisplayString()})",

@@ -15,6 +15,7 @@ import com.r.m.f.r.core.math.PrimeQuizEngine
 import com.r.m.f.r.core.practice.ChoiceBuilder
 import com.r.m.f.r.core.practice.DataStorePracticeHistoryBackend
 import com.r.m.f.r.core.practice.DifficultyLevel
+import com.r.m.f.r.core.practice.FingerprintHasher
 import com.r.m.f.r.core.practice.GeneratedQuestion
 import com.r.m.f.r.core.practice.InMemoryPracticeHistoryBackend
 import com.r.m.f.r.core.practice.PracticeEngine
@@ -63,8 +64,8 @@ class FinalPhaseV5Test {
         assertEquals(13, BuildConfig.VERSION_CODE)
         assertEquals("com.r.m.f.r", BuildConfig.APPLICATION_ID)
 
-        assertEquals(28, SectionCatalog.allSections.size)
-        assertEquals(28, SectionCatalog.allSections.map { it.id }.toSet().size)
+        assertEquals(53, SectionCatalog.allSections.size)
+        assertEquals(53, SectionCatalog.allSections.map { it.id }.toSet().size)
 
         val byId = SectionCatalog.allSections.associateBy { it.id }
         assertEquals("قانون بخش‌پذیری", byId[SectionId.LEVEL_2]?.title)
@@ -320,7 +321,7 @@ class FinalPhaseV5Test {
             moduleId.wireId to Phase8PracticeTemplates.templatesFor(moduleId)
         }
 
-        assertEquals(15, allModules.size)
+        assertEquals(40, allModules.size)
 
         val totalTemplates = allModules.sumOf { it.second.size }
         assertTrue("Expected at least 450 total templates, found $totalTemplates", totalTemplates >= 450)
@@ -357,7 +358,8 @@ class FinalPhaseV5Test {
                     templates = templates,
                     history = history,
                     count = 8,
-                    random = Random(42 + it)
+                    random = Random(42 + it),
+                    recordToHistory = true
                 )
                 assertTrue("Expected fresh questions in session $it for $key", outcome.questions.isNotEmpty())
                 outcome.questions.forEach { q ->
@@ -399,24 +401,56 @@ class FinalPhaseV5Test {
         val backend = InMemoryPracticeHistoryBackend()
 
         // First request of 3 -> 3 questions, not exhausted
-        val first = PracticeEngine.generateSessionOutcome("finite_test", finiteTemplates, backend, count = 3, random = Random(1))
+        val first = PracticeEngine.generateSessionOutcome(
+            "finite_test",
+            finiteTemplates,
+            backend,
+            count = 3,
+            random = Random(1),
+            recordToHistory = true,
+            enableSmartReview = false
+        )
         assertEquals(3, first.questions.size)
         assertFalse(first.isPoolExhausted)
 
         // Second request of 4 -> only 2 remaining, explicitly flagged as exhausted with ZERO duplicates
-        val second = PracticeEngine.generateSessionOutcome("finite_test", finiteTemplates, backend, count = 4, random = Random(2))
+        val second = PracticeEngine.generateSessionOutcome(
+            "finite_test",
+            finiteTemplates,
+            backend,
+            count = 4,
+            random = Random(2),
+            recordToHistory = true,
+            enableSmartReview = false
+        )
         assertEquals(2, second.questions.size)
         assertTrue(second.isPoolExhausted)
 
-        // Third request -> 0 remaining, isPoolExhausted == true
-        val third = PracticeEngine.generateSessionOutcome("finite_test", finiteTemplates, backend, count = 4, random = Random(3))
+        // Third request with enableSmartReview = false -> 0 remaining, isPoolExhausted == true
+        val third = PracticeEngine.generateSessionOutcome(
+            "finite_test",
+            finiteTemplates,
+            backend,
+            count = 4,
+            random = Random(3),
+            recordToHistory = true,
+            enableSmartReview = false
+        )
         assertEquals(0, third.questions.size)
         assertTrue(third.isPoolExhausted)
         assertEquals(5, third.totalSeenInModule)
 
         // Reset restores pool cleanly
         backend.clearModuleHistory("finite_test")
-        val afterReset = PracticeEngine.generateSessionOutcome("finite_test", finiteTemplates, backend, count = 3, random = Random(4))
+        val afterReset = PracticeEngine.generateSessionOutcome(
+            "finite_test",
+            finiteTemplates,
+            backend,
+            count = 3,
+            random = Random(4),
+            recordToHistory = true,
+            enableSmartReview = false
+        )
         assertEquals(3, afterReset.questions.size)
         assertFalse(afterReset.isPoolExhausted)
     }
@@ -443,8 +477,11 @@ class FinalPhaseV5Test {
         val backend2 = DataStorePracticeHistoryBackend.createWithDataStore(ds2)
         val restored = backend2.getSeenFingerprints("level1_geometry")
         assertEquals("Permanent history must retain all 620 fingerprints without 200-item eviction", 620, restored.size)
-        assertTrue(restored.contains("fp_persist_1"))
-        assertTrue(restored.contains("fp_persist_620"))
+        assertTrue(restored.contains(FingerprintHasher.hash64("fp_persist_1").toString(36)))
+        assertTrue(restored.contains(FingerprintHasher.hash64("fp_persist_620").toString(36)))
+        val restoredHashes = backend2.getSeenHashes("level1_geometry")
+        assertTrue(restoredHashes.contains(FingerprintHasher.hash64("fp_persist_1")))
+        assertTrue(restoredHashes.contains(FingerprintHasher.hash64("fp_persist_620")))
         val stats = backend2.getStats("level1_geometry")
         assertEquals(620, stats.seenCount)
         assertEquals(1, stats.totalAnswered)

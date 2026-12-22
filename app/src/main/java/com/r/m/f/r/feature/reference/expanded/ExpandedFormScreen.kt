@@ -24,8 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -50,6 +54,8 @@ import com.r.m.f.r.core.math.ExpandedFormResult
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.learning.components.SharedDynamicPracticeList
+import com.r.m.f.r.feature.reference.ShowStepsToggleChip
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -66,19 +72,39 @@ fun ExpandedFormScreen(
     val success = result as? ExpandedFormResult.Success
 
     val samples = listOf("7", "4056", "12345", "100200")
+    val tabs = listOf("محاسبه‌گر", "تمرین")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showSteps by rememberSaveable { mutableStateOf(true) }
 
     EducationalPageScaffold(
         title = stringResource(R.string.expanded_title),
         onBackClick = onBackClick,
         modifier = modifier
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("expanded_list"),
-            contentPadding = PaddingValues(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, tabs.lastIndex),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(title, maxLines = 1) },
+                        modifier = Modifier.testTag("expanded_tab_$index")
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTab) {
+                    0 -> LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("expanded_list"),
+                        contentPadding = PaddingValues(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
             item(key = "header") {
                 EducationalSectionHeader(
                     title = stringResource(R.string.expanded_title),
@@ -174,82 +200,96 @@ fun ExpandedFormScreen(
                 }
 
                 item(key = "places_header") {
-                    Text(
-                        text = stringResource(R.string.expanded_places_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.expanded_places_title),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ShowStepsToggleChip(
+                            showSteps = showSteps,
+                            onToggle = { showSteps = !showSteps },
+                            testTag = "expanded_show_steps_toggle"
+                        )
+                    }
                 }
 
-                itemsIndexed(res.terms, key = { idx, t -> "${idx}_${t.powerOfTen}" }) { _, term ->
-                    val isZero = term.isZero
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (isZero) {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        } else {
-                            MaterialTheme.colorScheme.surface
-                        },
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically
+                if (showSteps) {
+                    itemsIndexed(res.terms, key = { idx, t -> "${idx}_${t.powerOfTen}" }) { _, term ->
+                        val isZero = term.isZero
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (isZero) {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isZero) {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isZero) {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    }
                                 ) {
-                                    MathExpressionText(
-                                        expression = term.digit.toString(),
-                                        color = if (isZero) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        },
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontFamily = MathFontFamily,
-                                            fontWeight = FontWeight.Bold
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    ) {
+                                        MathExpressionText(
+                                            expression = term.digit.toString(),
+                                            color = if (isZero) {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            } else {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            },
+                                            style = MaterialTheme.typography.titleMedium.copy(
+                                                fontFamily = MathFontFamily,
+                                                fontWeight = FontWeight.Bold
+                                            )
                                         )
-                                    )
+                                    }
                                 }
-                            }
 
-                            Text(
-                                text = NumberFormatter.formatDigits(term.placeNameFa, numberStyle),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = if (isZero) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            MathExpressionText(
-                                expression = if (isZero) "0 (بدون اثر در جمع)" else term.expandedValue,
-                                color = if (isZero) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = if (isZero) MaterialTheme.typography.bodyMedium.fontFamily else MathFontFamily,
-                                    fontWeight = if (isZero) FontWeight.Normal else FontWeight.Bold
+                                Text(
+                                    text = NumberFormatter.formatDigits(term.placeNameFa, numberStyle),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                    color = if (isZero) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = Modifier.weight(1f)
                                 )
-                            )
+
+                                MathExpressionText(
+                                    expression = if (isZero) "0 (بدون اثر در جمع)" else term.expandedValue,
+                                    color = if (isZero) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontFamily = if (isZero) MaterialTheme.typography.bodyMedium.fontFamily else MathFontFamily,
+                                        fontWeight = if (isZero) FontWeight.Normal else FontWeight.Bold
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -262,6 +302,14 @@ fun ExpandedFormScreen(
                     icon = Icons.Rounded.Lightbulb,
                     useSecondaryTone = true
                 )
+            }
+        }
+                    else -> SharedDynamicPracticeList(
+                        moduleKey = ExpandedFormPracticeTemplates.MODULE_KEY,
+                        templates = ExpandedFormPracticeTemplates.templates,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }

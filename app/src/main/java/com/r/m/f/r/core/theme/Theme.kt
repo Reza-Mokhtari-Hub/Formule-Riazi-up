@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
 import com.r.m.f.r.core.settings.AppSettings
+import com.r.m.f.r.core.settings.DecimalSeparator
 import com.r.m.f.r.core.settings.NumberStyle
 import com.r.m.f.r.core.settings.ThemeMode
 
@@ -88,6 +89,8 @@ val LocalIsDarkTheme = staticCompositionLocalOf { false }
 val LocalSemanticColors = staticCompositionLocalOf { LightSemanticColors }
 val LocalAppSettings = staticCompositionLocalOf { AppSettings() }
 val LocalNumberStyle = staticCompositionLocalOf { NumberStyle.PERSIAN }
+val LocalDecimalSeparator = staticCompositionLocalOf { DecimalSeparator.SLASH }
+val LocalLargeButtonsMode = staticCompositionLocalOf { false }
 
 @Composable
 fun FormulaRiaziTheme(
@@ -127,6 +130,8 @@ fun FormulaRiaziTheme(
         LocalSemanticColors provides semanticColors,
         LocalAppSettings provides appSettings,
         LocalNumberStyle provides appSettings.numberStyle,
+        LocalDecimalSeparator provides appSettings.decimalSeparator,
+        LocalLargeButtonsMode provides appSettings.largeButtonsMode,
         LocalDensity provides scaledDensity
     ) {
         MaterialTheme(

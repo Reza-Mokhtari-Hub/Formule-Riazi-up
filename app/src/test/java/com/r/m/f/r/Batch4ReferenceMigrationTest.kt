@@ -13,7 +13,7 @@ import com.r.m.f.r.feature.home.SectionId
 import com.r.m.f.r.feature.learning.LearningModuleActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionId
-import com.r.m.f.r.navigation.LegacyNavigator
+import com.r.m.f.r.navigation.AppNavigator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -294,33 +294,27 @@ class Batch4ReferenceMigrationTest {
     }
 
     // -------------------------------------------------------------------------
-    // Full 28-Section Integration & Fallback Safety Gate
+    // Full 28-Section Integration & Route Safety Gate
     // -------------------------------------------------------------------------
     @Test
-    fun all28SectionsUseComposeWith16PreservedLegacyFallbacks() {
-        assertEquals(28, SectionCatalog.allSections.size)
+    fun all28SectionsUseComposeWithUniqueAppNavigatorRoutes() {
+        assertEquals(53, SectionCatalog.allSections.size)
         assertEquals(16, ReferenceSectionId.entries.size)
 
-        // Every original section LEVEL_1..LEVEL_16 uses ReferenceSectionActivity + valid fallback
-        val legacyClasses = listOf(
-            level1::class.java, level2::class.java, level3::class.java, level4::class.java,
-            level5::class.java, level6::class.java, level7::class.java, level8::class.java,
-            level9::class.java, level10::class.java, level11::class.java, level12::class.java,
-            level13::class.java, level14::class.java, level15::class.java, level16::class.java
-        )
+        // Every original section LEVEL_1..LEVEL_16 uses ReferenceSectionActivity
         for (i in 0 until 16) {
             val sectionId = SectionId.entries[i]
             val refId = ReferenceSectionId.fromSectionId(sectionId)
             assertNotNull("Missing ReferenceSectionId for $sectionId", refId)
             assertEquals(refId, ReferenceSectionId.fromWireId(refId!!.wireId))
-            assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(sectionId))
-            assertEquals(legacyClasses[i], LegacyNavigator.fallbackActivityFor(sectionId))
+            assertEquals(refId, AppNavigator.referenceSectionIdFor(sectionId))
+            assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(sectionId))
         }
 
         // Every Phase 4 & Phase 8 section LEVEL_17..LEVEL_28 uses LearningModuleActivity
         SectionId.entries.drop(16).forEach { id ->
-            assertEquals(LearningModuleActivity::class.java, LegacyNavigator.targetActivityFor(id))
-            assertNotNull(LegacyNavigator.learningModuleIdFor(id))
+            assertEquals(LearningModuleActivity::class.java, AppNavigator.targetActivityFor(id))
+            assertNotNull(AppNavigator.learningModuleIdFor(id))
         }
 
         // Every section is findable by its own title in Search

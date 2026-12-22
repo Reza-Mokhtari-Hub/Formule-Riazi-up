@@ -156,7 +156,7 @@ object Phase8ContentPart2 {
                 id = "cg_l5",
                 title = "۵. مفهوم شیب خط",
                 explanation = "شیب خط میزان تیزی و جهت صعود یا نزول خط را نشان می‌دهد. شیب مثبت یعنی خط رو به بالا و شیب منفی یعنی خط رو به پایین می‌رود.",
-                formula = "m = (y₂ − y₁) / (x₂ − x₁)"
+                formula = "m = {frac:{sub:y|2} − {sub:y|1}|{sub:x|2} − {sub:x|1}}"
             )
         ),
         workedExamples = listOf(
@@ -210,14 +210,14 @@ object Phase8ContentPart2 {
                 id = "sp_l1",
                 title = "۱. داده، جدول فراوانی و نمودار ستونی",
                 explanation = "داده‌ها اطلاعات جمع‌آوری‌شده هستند. تعداد تکرار هر مقدار را «فراوانی» می‌گویند که در جدول فراوانی و نمودار ستونی به‌وضوح مقایسه می‌شود.",
-                formula = "فراوانی نسبی = فراوانی ÷ تعداد کل",
+                formula = "فراوانی نسبی = {frac:فراوانی|تعداد کل}",
                 visual = VisualSpec.BarChartSpec(listOf("2" to 1, "4" to 3, "6" to 2), "نمونه نمودار فراوانی")
             ),
             LessonItem(
                 id = "sp_l2",
                 title = "۲. میانگین",
                 explanation = "میانگین (معدل) نشان‌دهندهٔ مرکز تعادل داده‌ها است و از تقسیم مجموع کل داده‌ها بر تعداد آن‌ها به دست می‌آید.",
-                formula = "x̄ = (x₁ + x₂ + … + xₙ) ÷ n"
+                formula = "میانگین = {frac:{sub:x|1} + {sub:x|2} + … + {sub:x|n}|n}"
             ),
             LessonItem(
                 id = "sp_l3",
@@ -235,7 +235,7 @@ object Phase8ContentPart2 {
                 id = "sp_l5",
                 title = "۵. احتمال نظری و مقایسه با آزمایش",
                 explanation = "وقتی همهٔ حالت‌ها شانس برابر داشته باشند، احتمال وقوع پیشامد A از تقسیم تعداد حالت‌های مطلوب بر کل حالت‌های فضای نمونه به دست می‌آید.",
-                formula = "P(A) = n(A) ÷ n(S)  |  0 ≤ P(A) ≤ 1"
+                formula = "P(A) = {frac:n(A)|n(S)}  |  0 ≤ P(A) ≤ 1"
             )
         ),
         workedExamples = listOf(

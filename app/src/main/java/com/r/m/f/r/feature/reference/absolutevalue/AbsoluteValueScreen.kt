@@ -19,8 +19,13 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -45,6 +50,9 @@ import com.r.m.f.r.core.math.NumberTheoryEngine
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.learning.components.SharedDynamicPracticeList
+import com.r.m.f.r.feature.reference.ReferenceStepsSummaryCard
+import com.r.m.f.r.feature.reference.ShowStepsToggleChip
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -64,19 +72,39 @@ fun AbsoluteValueScreen(
     val success = calculation as? AbsoluteValueResult.Success
 
     val exampleValues = listOf("-7", "5", "0", "-3.5")
+    val tabs = listOf("محاسبه‌گر", "تمرین")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showSteps by rememberSaveable { mutableStateOf(true) }
 
     EducationalPageScaffold(
         title = stringResource(R.string.abs_title),
         onBackClick = onBackClick,
         modifier = modifier
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("abs_list"),
-            contentPadding = PaddingValues(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, tabs.lastIndex),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(title, maxLines = 1) },
+                        modifier = Modifier.testTag("abs_tab_$index")
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTab) {
+                    0 -> LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("abs_list"),
+                        contentPadding = PaddingValues(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
             item(key = "header") {
                 EducationalSectionHeader(
                     title = stringResource(R.string.abs_title),
@@ -186,10 +214,19 @@ fun AbsoluteValueScreen(
                             res.isNegative -> "عدد ${NumberFormatter.formatDigits(res.inputFormatted, numberStyle)} در سمت چپ صفر قرار دارد، اما فاصلهٔ آن تا صفر برابر ${NumberFormatter.formatDigits(res.resultFormatted, numberStyle)} واحد است."
                             else -> "عدد ${NumberFormatter.formatDigits(res.inputFormatted, numberStyle)} در سمت راست صفر قرار دارد و فاصلهٔ آن تا صفر برابر ${NumberFormatter.formatDigits(res.resultFormatted, numberStyle)} واحد است."
                         }
-                        Text(
-                            text = reason,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ShowStepsToggleChip(
+                            showSteps = showSteps,
+                            onToggle = { showSteps = !showSteps },
+                            testTag = "abs_show_steps_toggle"
+                        )
+                        ReferenceStepsSummaryCard(
+                            visible = showSteps,
+                            title = "گام‌های محاسبه قدر مطلق",
+                            steps = listOf(
+                                "علامت و جایگاه عدد ${res.inputFormatted} را نسبت به صفر روی محور مشخص می‌کنیم.",
+                                reason,
+                                "نتیجه: |${res.inputFormatted}| = ${res.resultFormatted}."
+                            )
                         )
                     }
                 }
@@ -215,6 +252,14 @@ fun AbsoluteValueScreen(
                     icon = Icons.Rounded.Lightbulb,
                     useSecondaryTone = true
                 )
+            }
+        }
+                    else -> SharedDynamicPracticeList(
+                        moduleKey = AbsoluteValuePracticeTemplates.MODULE_KEY,
+                        templates = AbsoluteValuePracticeTemplates.templates,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }

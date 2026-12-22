@@ -10,7 +10,7 @@ import com.r.m.f.r.core.math.PrimeClassificationResult
 import com.r.m.f.r.feature.home.SectionId
 import com.r.m.f.r.feature.reference.ReferenceSectionActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionId
-import com.r.m.f.r.navigation.LegacyNavigator
+import com.r.m.f.r.navigation.AppNavigator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -267,33 +267,30 @@ class Batch3ReferenceMigrationTest {
     }
 
     // -------------------------------------------------------------------------
-    // Navigation & Fallback Tests (LEVEL_8..LEVEL_12 migrated, LEVEL_13..LEVEL_16 legacy)
+    // Navigation & Route Mapping Tests (LEVEL_8..LEVEL_12 and LEVEL_13..LEVEL_16)
     // -------------------------------------------------------------------------
     @Test
-    fun batch3NavigationRoutesToComposeWithLegacyFallbacksAndLeavesBatch4Untouched() {
+    fun batch3NavigationRoutesToComposeViaAppNavigator() {
         val mappings = listOf(
-            SectionId.LEVEL_8 to ReferenceSectionId.GCD_LCM to level8::class.java,
-            SectionId.LEVEL_9 to ReferenceSectionId.EXPANDED_FORM to level9::class.java,
-            SectionId.LEVEL_10 to ReferenceSectionId.PRIME_CHECK to level10::class.java,
-            SectionId.LEVEL_11 to ReferenceSectionId.POLYGON_PROPERTIES to level11::class.java,
-            SectionId.LEVEL_12 to ReferenceSectionId.PRIME_FACTORIZATION to level12::class.java
+            SectionId.LEVEL_8 to ReferenceSectionId.GCD_LCM,
+            SectionId.LEVEL_9 to ReferenceSectionId.EXPANDED_FORM,
+            SectionId.LEVEL_10 to ReferenceSectionId.PRIME_CHECK,
+            SectionId.LEVEL_11 to ReferenceSectionId.POLYGON_PROPERTIES,
+            SectionId.LEVEL_12 to ReferenceSectionId.PRIME_FACTORIZATION
         )
-        mappings.forEach { (pair, fallbackClass) ->
-            val (sectionId, refId) = pair
+        mappings.forEach { (sectionId, refId) ->
             assertEquals(refId, ReferenceSectionId.fromSectionId(sectionId))
             assertEquals(refId, ReferenceSectionId.fromWireId(refId.wireId))
-            assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(sectionId))
-            assertEquals(fallbackClass, LegacyNavigator.fallbackActivityFor(sectionId))
+            assertEquals(refId, AppNavigator.referenceSectionIdFor(sectionId))
+            assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(sectionId))
         }
 
-        // Batch 4 (sections 13..16) now also routes to Compose with preserved legacy Java fallbacks
-        assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(SectionId.LEVEL_13))
-        assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(SectionId.LEVEL_14))
-        assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(SectionId.LEVEL_15))
-        assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(SectionId.LEVEL_16))
-        assertEquals(level13::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_13))
-        assertEquals(level14::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_14))
-        assertEquals(level15::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_15))
-        assertEquals(level16::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_16))
+        // Batch 4 (sections 13..16) also routes cleanly to ReferenceSectionActivity
+        assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(SectionId.LEVEL_13))
+        assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(SectionId.LEVEL_14))
+        assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(SectionId.LEVEL_15))
+        assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(SectionId.LEVEL_16))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_13))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_16))
     }
 }

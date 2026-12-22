@@ -23,8 +23,12 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,6 +55,8 @@ import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.learning.components.SharedDynamicPracticeList
+import com.r.m.f.r.feature.reference.ShowStepsToggleChip
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,19 +77,39 @@ fun GcdLcmScreen(
     val success = result as? GcdLcmResult.Success
 
     val quickPairs = listOf("24" to "18", "8" to "15", "12" to "36", "0" to "14")
+    val tabs = listOf("محاسبه‌گر", "تمرین")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showSteps by rememberSaveable { mutableStateOf(true) }
 
     EducationalPageScaffold(
         title = stringResource(R.string.gcd_lcm_title),
         onBackClick = onBackClick,
         modifier = modifier
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("gcd_lcm_list"),
-            contentPadding = PaddingValues(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, tabs.lastIndex),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(title, maxLines = 1) },
+                        modifier = Modifier.testTag("gcd_lcm_tab_$index")
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTab) {
+                    0 -> LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("gcd_lcm_list"),
+                        contentPadding = PaddingValues(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
             item(key = "header") {
                 EducationalSectionHeader(
                     title = stringResource(R.string.gcd_lcm_title),
@@ -217,52 +243,66 @@ fun GcdLcmScreen(
 
                 if (res.steps.isNotEmpty()) {
                     item(key = "steps_header") {
-                        Text(
-                            text = stringResource(R.string.gcd_lcm_steps_title),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.gcd_lcm_steps_title),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            ShowStepsToggleChip(
+                                showSteps = showSteps,
+                                onToggle = { showSteps = !showSteps },
+                                testTag = "gcd_show_steps_toggle"
+                            )
+                        }
                     }
 
-                    itemsIndexed(res.steps) { index, step ->
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(Spacing.sm),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    if (showSteps) {
+                        itemsIndexed(res.steps) { index, step ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                                Column(
+                                    modifier = Modifier.padding(Spacing.sm),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = semantic.infoContainer
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                                     ) {
-                                        Text(
-                                            text = "مرحله ${NumberFormatter.formatInt(index + 1, numberStyle)}",
-                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                            color = semantic.onInfoContainer,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = semantic.infoContainer
+                                        ) {
+                                            Text(
+                                                text = "مرحله ${NumberFormatter.formatInt(index + 1, numberStyle)}",
+                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = semantic.onInfoContainer,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                        if (step.remainder.signum() == 0) {
+                                            Text(
+                                                text = "باقی‌مانده صفر شد ← ب.م.م = ${NumberFormatter.formatDigits(step.divisor.toString(), numberStyle)}",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = semantic.success
+                                            )
+                                        }
                                     }
-                                    if (step.remainder.signum() == 0) {
-                                        Text(
-                                            text = "باقی‌مانده صفر شد ← ب.م.م = ${NumberFormatter.formatDigits(step.divisor.toString(), numberStyle)}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = semantic.success
-                                        )
-                                    }
+                                    MathFormulaContainer(
+                                        expression = "${step.dividend} = ${step.divisor} × ${step.quotient} + ${step.remainder}",
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        contentColor = MaterialTheme.colorScheme.onSurface
+                                    )
                                 }
-                                MathFormulaContainer(
-                                    expression = "${step.dividend} = ${step.divisor} × ${step.quotient} + ${step.remainder}",
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                )
                             }
                         }
                     }
@@ -276,6 +316,14 @@ fun GcdLcmScreen(
                     icon = Icons.Rounded.Lightbulb,
                     useSecondaryTone = true
                 )
+            }
+        }
+                    else -> SharedDynamicPracticeList(
+                        moduleKey = GcdLcmPracticeTemplates.MODULE_KEY,
+                        templates = GcdLcmPracticeTemplates.templates,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }

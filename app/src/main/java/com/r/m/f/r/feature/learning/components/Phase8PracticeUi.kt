@@ -15,10 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
@@ -38,8 +40,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,32 +54,47 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.r.m.f.r.core.components.FormulaContainer
 import com.r.m.f.r.core.components.MathExpressionText
 import com.r.m.f.r.core.design.Spacing
+import com.r.m.f.r.core.practice.AdaptiveDifficultyEngine
+import com.r.m.f.r.core.practice.AdaptiveDifficultyState
 import com.r.m.f.r.core.practice.DataStorePracticeHistoryBackend
 import com.r.m.f.r.core.practice.DifficultyLevel
+import com.r.m.f.r.core.practice.DifficultyMode
 import com.r.m.f.r.core.practice.GeneratedQuestion
 import com.r.m.f.r.core.practice.ModulePracticeStats
 import com.r.m.f.r.core.practice.PracticeEngine
+import com.r.m.f.r.core.practice.PracticePool
 import com.r.m.f.r.core.practice.PracticeSessionCache
 import com.r.m.f.r.core.practice.PracticeSessionOutcome
+import com.r.m.f.r.core.practice.QuestionHintResolver
 import com.r.m.f.r.core.practice.QuestionTemplate
+import com.r.m.f.r.core.practice.SavedPracticeSession
+import com.r.m.f.r.core.practice.XpCalculator
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
+import com.r.m.f.r.navigation.AppNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
 fun Phase8PracticeControlsCard(
-    selectedDifficulty: DifficultyLevel?,
+    selectedDifficultyMode: DifficultyMode,
+    adaptiveState: AdaptiveDifficultyState,
     stats: ModulePracticeStats?,
     isGenerating: Boolean,
-    onDifficultyChange: (DifficultyLevel?) -> Unit,
+    mistakeCount: Int = 0,
+    totalXp: Int = 0,
+    onDifficultyModeChange: (DifficultyMode) -> Unit,
     onGenerateFresh: () -> Unit,
     onClearHistory: () -> Unit,
+    onOpenMistakeNotebook: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val numberStyle = LocalNumberStyle.current
@@ -99,7 +118,8 @@ fun Phase8PracticeControlsCard(
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.School,
@@ -108,10 +128,23 @@ fun Phase8PracticeControlsCard(
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = "تمرین‌های هوشمند و غیرتکراری",
+                        text = "تمرین‌های هوشمند و تطبیقی",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = semantic.primaryText
                     )
+                }
+                if (selectedDifficultyMode == DifficultyMode.ADAPTIVE) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "سطح فعلی: ${adaptiveState.currentLevel.labelFa}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
 
@@ -123,11 +156,6 @@ fun Phase8PracticeControlsCard(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     MiniStatChip(
-                        label = "دیده‌شده",
-                        value = NumberFormatter.formatInt(stats.seenCount, numberStyle),
-                        modifier = Modifier.weight(1f)
-                    )
-                    MiniStatChip(
                         label = "پاسخ‌داده‌شده",
                         value = NumberFormatter.formatInt(stats.totalAnswered, numberStyle),
                         modifier = Modifier.weight(1f)
@@ -137,6 +165,11 @@ fun Phase8PracticeControlsCard(
                         value = NumberFormatter.formatDigits("$accuracy٪", numberStyle),
                         modifier = Modifier.weight(1f)
                     )
+                    MiniStatChip(
+                        label = "امتیاز تجربه",
+                        value = NumberFormatter.formatInt(totalXp, numberStyle),
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
@@ -144,22 +177,14 @@ fun Phase8PracticeControlsCard(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
-                FilterChip(
-                    selected = selectedDifficulty == null,
-                    onClick = { onDifficultyChange(null) },
-                    label = { Text("همه سطوح") },
-                    modifier = Modifier
-                        .heightIn(min = Spacing.minTouchTarget)
-                        .testTag("difficulty_all")
-                )
-                DifficultyLevel.entries.forEach { level ->
+                DifficultyMode.entries.forEach { mode ->
                     FilterChip(
-                        selected = selectedDifficulty == level,
-                        onClick = { onDifficultyChange(level) },
-                        label = { Text(level.labelFa) },
+                        selected = selectedDifficultyMode == mode,
+                        onClick = { onDifficultyModeChange(mode) },
+                        label = { Text(mode.labelFa) },
                         modifier = Modifier
                             .heightIn(min = Spacing.minTouchTarget)
-                            .testTag("difficulty_${level.name.lowercase()}")
+                            .testTag("difficulty_mode_${mode.name.lowercase()}")
                     )
                 }
             }
@@ -208,6 +233,29 @@ fun Phase8PracticeControlsCard(
                     )
                 }
             }
+
+            if (onOpenMistakeNotebook != null) {
+                FilledTonalButton(
+                    onClick = onOpenMistakeNotebook,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Spacing.minTouchTarget)
+                        .testTag("open_mistake_notebook_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoStories,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = NumberFormatter.formatDigits(
+                            if (mistakeCount > 0) "مرور دفترچه اشتباهات ($mistakeCount مورد)" else "دفترچه اشتباهات",
+                            numberStyle
+                        ),
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                }
+            }
         }
     }
 
@@ -215,7 +263,7 @@ fun Phase8PracticeControlsCard(
         AlertDialog(
             onDismissRequest = { showConfirmClear = false },
             title = { Text("پاک‌کردن تاریخچه تمرین‌ها") },
-            text = { Text("تمام سؤال‌های دیده‌شده و آمار این بخش پاک می‌شوند تا دوباره از ابتدا تمرین کنید.") },
+            text = { Text("تمام سؤال‌های پاسخ‌داده‌شده و آمار مهارت‌های این بخش پاک می‌شوند تا دوباره از ابتدا تمرین کنید.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -235,6 +283,7 @@ fun Phase8PracticeControlsCard(
 fun PoolExhaustedBanner(
     seenCount: Int,
     hasDifficultyFilter: Boolean,
+    isSmartReviewActive: Boolean = false,
     onSwitchToAllDifficulties: () -> Unit,
     onResetHistory: () -> Unit,
     modifier: Modifier = Modifier
@@ -265,14 +314,22 @@ fun PoolExhaustedBanner(
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "همه سؤال‌های غیرتکراری این سطح تمام شدند",
+                    text = if (isSmartReviewActive) {
+                        "مرور هوشمند فعال شد: تمرین مهارت‌های نیازمند تقویت"
+                    } else {
+                        "همه سؤال‌های غیرتکراری این سطح تمام شدند"
+                    },
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = semantic.onInfoContainer
                 )
             }
             Text(
                 text = NumberFormatter.formatDigits(
-                    "تاکنون $seenCount سؤال منحصربه‌فرد در این بخش دیده‌اید و برای جلوگیری از تکرار، سؤال تکراری نمایش داده نمی‌شود.",
+                    if (isSmartReviewActive) {
+                        "تاکنون $seenCount سؤال تازه در این بخش حل کرده‌اید. اکنون سؤال‌های مرور با اعداد جدید از مهارت‌های نیازمند تمرین انتخاب شده‌اند."
+                    } else {
+                        "تاکنون $seenCount سؤال منحصربه‌فرد در این بخش پاسخ داده‌اید."
+                    },
                     numberStyle
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -299,7 +356,7 @@ fun PoolExhaustedBanner(
                         .heightIn(min = Spacing.minTouchTarget)
                         .testTag("exhausted_reset_history_button")
                 ) {
-                    Text("شروع دوباره (پاک‌کردن تاریخچه)")
+                    Text("پاک‌کردن تاریخچه")
                 }
             }
         }
@@ -307,8 +364,8 @@ fun PoolExhaustedBanner(
 }
 
 /**
- * Self-contained non-repeating dynamic practice screen body using [PracticeEngine] and
- * [DataStorePracticeHistoryBackend], reusable across Reference and Learning modules.
+ * Self-contained lazy, process-death-resilient, adaptive practice list using [PracticeEngine]
+ * and [DataStorePracticeHistoryBackend], shared across Reference practice tabs.
  */
 @Composable
 fun SharedDynamicPracticeList(
@@ -322,47 +379,142 @@ fun SharedDynamicPracticeList(
     val history = remember(context) { DataStorePracticeHistoryBackend.getInstance(context) }
 
     val cached = remember(moduleKey) { PracticeSessionCache.getPractice(moduleKey) }
-    var difficultyFilter by remember(moduleKey) { mutableStateOf(cached?.difficultyFilter) }
+    var adaptiveState by remember(moduleKey) { mutableStateOf(AdaptiveDifficultyState()) }
     var practiceQuestions by remember(moduleKey) { mutableStateOf(cached?.outcome?.questions.orEmpty()) }
     var isPoolExhausted by remember(moduleKey) { mutableStateOf(cached?.outcome?.isPoolExhausted ?: false) }
+    var isSmartReview by remember(moduleKey) { mutableStateOf(cached?.outcome?.isSmartReviewActive ?: false) }
     var selectedAnswers by remember(moduleKey) { mutableStateOf(cached?.selectedAnswers.orEmpty()) }
+    var hintsRevealed by remember(moduleKey) { mutableStateOf(cached?.hintsRevealed.orEmpty()) }
     var practiceStats by remember(moduleKey) { mutableStateOf<ModulePracticeStats?>(null) }
+    var mistakeCount by remember(moduleKey) { mutableIntStateOf(0) }
+    var totalXp by remember(moduleKey) { mutableIntStateOf(0) }
     var isGenerating by remember(moduleKey) { mutableStateOf(false) }
 
-    fun loadFreshPractice(filter: DifficultyLevel? = difficultyFilter) {
+    suspend fun persistSession(
+        mode: DifficultyMode,
+        level: DifficultyLevel,
+        qs: List<GeneratedQuestion>,
+        answers: Map<String, Int>,
+        hints: Map<String, Int>,
+        exhausted: Boolean,
+        smartReview: Boolean
+    ) {
+        val outcome = PracticeSessionOutcome(
+            questions = qs,
+            isPoolExhausted = exhausted,
+            totalSeenInModule = practiceStats?.seenCount ?: 0,
+            isSmartReviewActive = smartReview
+        )
+        PracticeSessionCache.putPractice(
+            moduleKey,
+            PracticeSessionCache.CachedPractice(
+                difficultyFilter = mode.toManualFilterOrNull(),
+                outcome = outcome,
+                selectedAnswers = answers,
+                hintsRevealed = hints,
+                difficultyMode = mode
+            )
+        )
+        history.savePracticeSession(
+            SavedPracticeSession(
+                moduleKey = moduleKey,
+                difficultyMode = mode,
+                activeLevel = level,
+                questions = qs,
+                selectedAnswers = answers,
+                hintsRevealed = hints,
+                isSmartReview = smartReview,
+                isPoolExhausted = exhausted
+            )
+        )
+    }
+
+    fun loadFreshPractice(stateOverride: AdaptiveDifficultyState? = null) {
         if (templates.isEmpty()) return
         scope.launch {
             isGenerating = true
+            val effectiveAdaptive = stateOverride ?: history.getAdaptiveState(moduleKey)
+            val targetFilter = AdaptiveDifficultyEngine.targetDifficultyFilter(effectiveAdaptive)
             val outcome = withContext(Dispatchers.Default) {
                 PracticeEngine.generateSessionOutcome(
                     moduleKey = moduleKey,
                     templates = templates,
                     history = history,
                     count = PracticeEngine.DEFAULT_PRACTICE_COUNT,
-                    difficultyFilter = filter
+                    difficultyFilter = targetFilter,
+                    recordToHistory = false,
+                    pool = PracticePool.PRACTICE,
+                    enableSmartReview = true
                 )
             }
+            adaptiveState = effectiveAdaptive
             practiceQuestions = outcome.questions
             isPoolExhausted = outcome.isPoolExhausted
+            isSmartReview = outcome.isSmartReviewActive
             selectedAnswers = emptyMap()
-            PracticeSessionCache.putPractice(
-                moduleKey,
-                PracticeSessionCache.CachedPractice(
-                    difficultyFilter = filter,
-                    outcome = outcome,
-                    selectedAnswers = emptyMap()
-                )
-            )
+            hintsRevealed = emptyMap()
             practiceStats = history.getStats(moduleKey)
+            persistSession(
+                mode = effectiveAdaptive.mode,
+                level = effectiveAdaptive.currentLevel,
+                qs = outcome.questions,
+                answers = emptyMap(),
+                hints = emptyMap(),
+                exhausted = outcome.isPoolExhausted,
+                smartReview = outcome.isSmartReviewActive
+            )
             isGenerating = false
         }
     }
 
     LaunchedEffect(moduleKey) {
+        adaptiveState = history.getAdaptiveState(moduleKey)
         practiceStats = history.getStats(moduleKey)
-        if (practiceQuestions.isEmpty() && !isPoolExhausted) {
-            loadFreshPractice(difficultyFilter)
+        mistakeCount = history.getMistakes().size
+        totalXp = history.getTotalXp()
+
+        if (practiceQuestions.isEmpty()) {
+            val saved = history.getSavedPracticeSession(moduleKey)
+            if (saved != null && saved.questions.isNotEmpty()) {
+                practiceQuestions = saved.questions
+                selectedAnswers = saved.selectedAnswers
+                hintsRevealed = saved.hintsRevealed
+                isPoolExhausted = saved.isPoolExhausted
+                isSmartReview = saved.isSmartReview
+                PracticeSessionCache.putPractice(
+                    moduleKey,
+                    PracticeSessionCache.CachedPractice(
+                        difficultyFilter = saved.difficultyMode.toManualFilterOrNull(),
+                        outcome = PracticeSessionOutcome(
+                            questions = saved.questions,
+                            isPoolExhausted = saved.isPoolExhausted,
+                            totalSeenInModule = practiceStats?.seenCount ?: 0,
+                            isSmartReviewActive = saved.isSmartReview
+                        ),
+                        selectedAnswers = saved.selectedAnswers,
+                        hintsRevealed = saved.hintsRevealed,
+                        difficultyMode = saved.difficultyMode
+                    )
+                )
+            } else {
+                loadFreshPractice(adaptiveState)
+            }
         }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, moduleKey) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                scope.launch {
+                    mistakeCount = history.getMistakes().size
+                    totalXp = history.getTotalXp()
+                    practiceStats = history.getStats(moduleKey)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     LazyColumn(
@@ -379,41 +531,56 @@ fun SharedDynamicPracticeList(
         }
         item(key = "controls") {
             Phase8PracticeControlsCard(
-                selectedDifficulty = difficultyFilter,
+                selectedDifficultyMode = adaptiveState.mode,
+                adaptiveState = adaptiveState,
                 stats = practiceStats,
                 isGenerating = isGenerating,
-                onDifficultyChange = { next ->
-                    difficultyFilter = next
-                    loadFreshPractice(next)
+                mistakeCount = mistakeCount,
+                totalXp = totalXp,
+                onDifficultyModeChange = { nextMode ->
+                    scope.launch {
+                        val updated = history.setDifficultyMode(moduleKey, nextMode)
+                        adaptiveState = updated
+                        loadFreshPractice(updated)
+                    }
                 },
-                onGenerateFresh = { loadFreshPractice(difficultyFilter) },
+                onGenerateFresh = { loadFreshPractice(adaptiveState) },
                 onClearHistory = {
                     scope.launch {
                         history.clearModuleHistory(moduleKey)
                         PracticeSessionCache.clearPractice(moduleKey)
+                        adaptiveState = history.getAdaptiveState(moduleKey)
                         practiceStats = history.getStats(moduleKey)
                         isPoolExhausted = false
-                        loadFreshPractice(difficultyFilter)
+                        isSmartReview = false
+                        loadFreshPractice(adaptiveState)
                     }
-                }
+                },
+                onOpenMistakeNotebook = { AppNavigator.openMistakeNotebook(context) }
             )
         }
         if (isPoolExhausted) {
             item(key = "exhausted") {
                 PoolExhaustedBanner(
                     seenCount = practiceStats?.seenCount ?: 0,
-                    hasDifficultyFilter = difficultyFilter != null,
+                    hasDifficultyFilter = adaptiveState.mode != DifficultyMode.ALL,
+                    isSmartReviewActive = isSmartReview,
                     onSwitchToAllDifficulties = {
-                        difficultyFilter = null
-                        loadFreshPractice(null)
+                        scope.launch {
+                            val updated = history.setDifficultyMode(moduleKey, DifficultyMode.ALL)
+                            adaptiveState = updated
+                            loadFreshPractice(updated)
+                        }
                     },
                     onResetHistory = {
                         scope.launch {
                             history.clearModuleHistory(moduleKey)
                             PracticeSessionCache.clearPractice(moduleKey)
+                            adaptiveState = history.getAdaptiveState(moduleKey)
                             practiceStats = history.getStats(moduleKey)
                             isPoolExhausted = false
-                            loadFreshPractice(difficultyFilter)
+                            isSmartReview = false
+                            loadFreshPractice(adaptiveState)
                         }
                     }
                 )
@@ -424,12 +591,50 @@ fun SharedDynamicPracticeList(
                 index = index,
                 question = q,
                 savedSelectedOption = selectedAnswers[q.id],
-                onOptionSelected = { optIdx, isCorrect ->
-                    selectedAnswers = selectedAnswers + (q.id to optIdx)
-                    PracticeSessionCache.recordPracticeAnswer(moduleKey, q.id, optIdx)
+                revealedHintStage = hintsRevealed[q.id] ?: 0,
+                onHintStageChanged = { stage ->
+                    val nextHints = hintsRevealed + (q.id to stage)
+                    hintsRevealed = nextHints
+                    PracticeSessionCache.recordHintRevealed(moduleKey, q.id, stage)
                     scope.launch {
-                        history.recordAnswer(moduleKey, isCorrect)
+                        persistSession(
+                            mode = adaptiveState.mode,
+                            level = adaptiveState.currentLevel,
+                            qs = practiceQuestions,
+                            answers = selectedAnswers,
+                            hints = nextHints,
+                            exhausted = isPoolExhausted,
+                            smartReview = isSmartReview
+                        )
+                    }
+                },
+                onOptionSelected = { optIdx, isCorrect ->
+                    val nextAnswers = selectedAnswers + (q.id to optIdx)
+                    selectedAnswers = nextAnswers
+                    PracticeSessionCache.recordPracticeAnswer(moduleKey, q.id, optIdx)
+                    val usedHints = hintsRevealed[q.id] ?: 0
+                    scope.launch {
+                        val result = history.recordQuestionAnswered(
+                            moduleKey = moduleKey,
+                            question = q,
+                            selectedOptionIndex = optIdx,
+                            isCorrect = isCorrect,
+                            hintsUsed = usedHints,
+                            pool = PracticePool.PRACTICE
+                        )
+                        adaptiveState = result.adaptiveState
+                        totalXp = result.totalXp
                         practiceStats = history.getStats(moduleKey)
+                        mistakeCount = history.getMistakes().size
+                        persistSession(
+                            mode = result.adaptiveState.mode,
+                            level = result.adaptiveState.currentLevel,
+                            qs = practiceQuestions,
+                            answers = nextAnswers,
+                            hints = hintsRevealed,
+                            exhausted = isPoolExhausted,
+                            smartReview = isSmartReview
+                        )
                     }
                 }
             )
@@ -473,14 +678,21 @@ fun GeneratedQuestionCard(
     question: GeneratedQuestion,
     onAnswered: (Boolean) -> Unit = {},
     savedSelectedOption: Int? = null,
+    revealedHintStage: Int = 0,
+    onHintStageChanged: ((Int) -> Unit)? = null,
     onOptionSelected: ((Int, Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedOption by remember(question.id, savedSelectedOption) { mutableStateOf(savedSelectedOption) }
+    var localHintStage by remember(question.id, revealedHintStage) { mutableIntStateOf(revealedHintStage) }
     val numberStyle = LocalNumberStyle.current
     val answered = selectedOption != null
     val isCorrect = selectedOption == question.correctOptionIndex
     val semantic = LocalSemanticColors.current
+    val hints = remember(question.id) { QuestionHintResolver.resolve(question) }
+    val earnedXp = remember(answered, isCorrect, localHintStage) {
+        if (answered) XpCalculator.xpForPracticeAnswer(isCorrect, localHintStage) else 0
+    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -540,6 +752,72 @@ fun GeneratedQuestionCard(
             )
             question.mathExpression?.let { FormulaContainer(expression = it) }
             question.visual?.let { RenderVisualSpec(it) }
+
+            if (!answered && localHintStage < 3) {
+                OutlinedButton(
+                    onClick = {
+                        val nextStage = (localHintStage + 1).coerceAtMost(3)
+                        localHintStage = nextStage
+                        onHintStageChanged?.invoke(nextStage)
+                    },
+                    modifier = Modifier
+                        .heightIn(min = Spacing.minTouchTarget)
+                        .testTag("hint_button_${question.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lightbulb,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = NumberFormatter.formatDigits(
+                            when (localHintStage) {
+                                0 -> "راهنمایی (مرحله ۱ از ۳: سرنخ)"
+                                1 -> "راهنمایی بیشتر (مرحله ۲ از ۳: روش حل)"
+                                else -> "نمایش حل کامل (مرحله ۳ از ۳)"
+                            },
+                            numberStyle
+                        ),
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                }
+            }
+
+            if (localHintStage > 0) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("hint_panel_${question.id}"),
+                    shape = MaterialTheme.shapes.small,
+                    color = semantic.infoContainer,
+                    border = BorderStroke(1.dp, semantic.onInfoContainer.copy(alpha = 0.25f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(Spacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = NumberFormatter.formatDigits(hints.stage1Clue, numberStyle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = semantic.onInfoContainer
+                        )
+                        if (localHintStage >= 2) {
+                            Text(
+                                text = NumberFormatter.formatDigits(hints.stage2Method, numberStyle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = semantic.onInfoContainer
+                            )
+                        }
+                        if (localHintStage >= 3) {
+                            Text(
+                                text = NumberFormatter.formatDigits(hints.stage3FullSolution, numberStyle),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = semantic.onInfoContainer
+                            )
+                        }
+                    }
+                }
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 question.options.forEachIndexed { optIdx, option ->
@@ -616,11 +894,31 @@ fun GeneratedQuestionCard(
                         modifier = Modifier.padding(Spacing.sm),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = if (isCorrect) "آفرین! پاسخ درست است." else "نیاز به مرور دارد:",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = feedbackInk
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (isCorrect) "آفرین! پاسخ درست است." else "نیاز به مرور دارد (در دفترچه اشتباهات ثبت شد):",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = feedbackInk,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (earnedXp > 0) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = semantic.success.copy(alpha = 0.2f)
+                                ) {
+                                    Text(
+                                        text = NumberFormatter.formatDigits("+$earnedXp امتیاز تجربه", numberStyle),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = feedbackInk,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
                         Text(
                             text = NumberFormatter.formatDigits(question.explanation, numberStyle),
                             style = MaterialTheme.typography.bodyMedium,
@@ -652,6 +950,7 @@ fun Phase8QuizHeaderCard(
     val total = questions.size.coerceAtLeast(1)
     val answeredCount = answers.size
     val score = questions.count { answers[it.id] == it.correctOptionIndex }
+    val stars = XpCalculator.starsForQuiz(score, questions.size)
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -682,7 +981,7 @@ fun Phase8QuizHeaderCard(
             if (stats != null && stats.bestQuizTotal > 0) {
                 Text(
                     text = NumberFormatter.formatDigits(
-                        "بهترین امتیاز ثبت‌شده: ${stats.bestQuizScore} از ${stats.bestQuizTotal}",
+                        "بهترین امتیاز ثبت‌شده: ${stats.bestQuizScore} از ${stats.bestQuizTotal} (${stats.bestQuizStars} ستاره)",
                         numberStyle
                     ),
                     style = MaterialTheme.typography.labelMedium,
@@ -726,7 +1025,7 @@ fun Phase8QuizHeaderCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = NumberFormatter.formatDigits("امتیاز شما: $score از ${questions.size}", numberStyle),
+                            text = NumberFormatter.formatDigits("امتیاز شما: $score از ${questions.size}  •  $stars ستاره", numberStyle),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = if (isStrong) semantic.onSuccessContainer else MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -734,7 +1033,7 @@ fun Phase8QuizHeaderCard(
                             text = when {
                                 score == questions.size -> "عالی! به تمام مفاهیم این بخش تسلط دارید."
                                 isStrong -> "خیلی خوب! پاسخ‌های اشتباه را در زیر مرور کنید."
-                                else -> "نیاز به مرور بیشتری دارید؛ توضیحات هر سؤال را مطالعه کنید و دوباره امتحان دهید."
+                                else -> "نیاز به مرور بیشتری دارید؛ پاسخ‌های اشتباه در دفترچه اشتباهات ذخیره شدند."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (isStrong) semantic.onSuccessContainer else MaterialTheme.colorScheme.onSecondaryContainer

@@ -26,10 +26,14 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,6 +60,7 @@ import com.r.m.f.r.core.math.NumberTheoryEngine
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.learning.components.SharedDynamicPracticeList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -118,21 +123,40 @@ fun DivisorsScreen(
     }
 
     val quickSamples = listOf("12", "24", "36", "17", "100")
+    val tabs = listOf("شمارنده‌ها", "تمرین")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     EducationalPageScaffold(
         title = stringResource(R.string.divisors_title),
         onBackClick = onBackClick,
         modifier = modifier
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 72.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("divisors_list"),
-            contentPadding = PaddingValues(Spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, tabs.lastIndex),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(title, maxLines = 1) },
+                        modifier = Modifier.testTag("divisors_tab_$index")
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTab) {
+                    0 -> LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 72.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("divisors_list"),
+                        contentPadding = PaddingValues(Spacing.md),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                 EducationalSectionHeader(
                     title = stringResource(R.string.divisors_title),
@@ -309,6 +333,14 @@ fun DivisorsScreen(
                     useSecondaryTone = true,
                     modifier = Modifier.padding(top = Spacing.xs)
                 )
+            }
+        }
+                    else -> SharedDynamicPracticeList(
+                        moduleKey = DivisorsPracticeTemplates.MODULE_KEY,
+                        templates = DivisorsPracticeTemplates.templates,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }

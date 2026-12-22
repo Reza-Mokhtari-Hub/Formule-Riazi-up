@@ -26,10 +26,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,6 +60,7 @@ import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.learning.components.SharedDynamicPracticeList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -123,20 +127,40 @@ fun PrimeNumbersScreen(
         onDispose { searchJob?.cancel() }
     }
 
+    val tabs = listOf("اعداد اول", "تمرین")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+
     EducationalPageScaffold(
         title = stringResource(R.string.prime_title),
         onBackClick = onBackClick,
         modifier = modifier
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 68.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("prime_grid"),
-            contentPadding = PaddingValues(Spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, tabs.lastIndex),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(title, maxLines = 1) },
+                        modifier = Modifier.testTag("prime_tab_$index")
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTab) {
+                    0 -> LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 68.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("prime_grid"),
+                        contentPadding = PaddingValues(Spacing.md),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                 EducationalSectionHeader(
                     title = stringResource(R.string.prime_title),
@@ -353,6 +377,14 @@ fun PrimeNumbersScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+                    else -> SharedDynamicPracticeList(
+                        moduleKey = PrimeNumbersPracticeTemplates.MODULE_KEY,
+                        templates = PrimeNumbersPracticeTemplates.templates,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }

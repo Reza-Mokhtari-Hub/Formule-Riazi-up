@@ -9,7 +9,6 @@ android {
     compileSdk 36
 
     buildFeatures {
-        viewBinding true
         compose true
         buildConfig true
     }
@@ -37,9 +36,14 @@ android {
             signingConfig signingConfigs.debugConfig
         }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+    lint {
+        lintConfig file("lint.xml")
+        abortOnError true
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
@@ -55,7 +59,8 @@ dependencies {
     implementation libs.material
     implementation libs.activity
     implementation libs.activity.compose
-    implementation libs.constraintlayout
+    implementation libs.core.splashscreen
+    // implementation libs.constraintlayout // Unused after removing legacy XML layouts
 
     implementation platform(libs.compose.bom)
     implementation libs.compose.ui

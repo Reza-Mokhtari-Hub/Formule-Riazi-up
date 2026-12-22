@@ -21,6 +21,8 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val showResetConfirm by viewModel.showResetConfirm.collectAsStateWithLifecycle()
+            val progressResetStep by viewModel.progressResetStep.collectAsStateWithLifecycle()
+            val progressResetCompleted by viewModel.progressResetCompleted.collectAsStateWithLifecycle()
             val showAbout by viewModel.showAbout.collectAsStateWithLifecycle()
             val versionName = BuildConfig.VERSION_NAME
 
@@ -29,14 +31,28 @@ class SettingsActivity : ComponentActivity() {
                     settings = settings,
                     versionName = versionName,
                     showResetConfirm = showResetConfirm,
+                    progressResetStep = progressResetStep,
+                    progressResetCompleted = progressResetCompleted,
                     showAbout = showAbout,
                     onBackClick = { finish() },
                     onThemeModeChange = viewModel::setThemeMode,
                     onFontScaleChange = viewModel::setFontScale,
                     onNumberStyleChange = viewModel::setNumberStyle,
+                    onDecimalSeparatorChange = viewModel::setDecimalSeparator,
+                    onSoundEnabledChange = viewModel::setSoundEnabled,
+                    onHapticsEnabledChange = viewModel::setHapticsEnabled,
+                    onDailyGoalChange = viewModel::setDailyGoal,
+                    onLargeButtonsModeChange = viewModel::setLargeButtonsMode,
+                    onStudentGradeChange = viewModel::setStudentGrade,
+                    onStudentNicknameChange = viewModel::setStudentNickname,
                     onRequestReset = viewModel::requestReset,
                     onConfirmReset = viewModel::confirmReset,
                     onDismissReset = viewModel::dismissReset,
+                    onRequestProgressReset = viewModel::requestProgressReset,
+                    onAdvanceProgressReset = viewModel::advanceProgressResetToFinalStep,
+                    onConfirmProgressReset = viewModel::confirmProgressReset,
+                    onDismissProgressReset = viewModel::dismissProgressReset,
+                    onDismissProgressResetCompleted = viewModel::dismissProgressResetCompleted,
                     onShowAbout = viewModel::showAboutDialog,
                     onDismissAbout = viewModel::hideAboutDialog
                 )

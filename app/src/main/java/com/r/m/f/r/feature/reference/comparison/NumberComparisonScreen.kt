@@ -22,9 +22,13 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,6 +59,9 @@ import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
 import com.r.m.f.r.core.theme.MathFontFamily
+import com.r.m.f.r.feature.learning.components.SharedDynamicPracticeList
+import com.r.m.f.r.feature.reference.ReferenceStepsSummaryCard
+import com.r.m.f.r.feature.reference.ShowStepsToggleChip
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -80,19 +87,39 @@ fun NumberComparisonScreen(
         "0.09" to "0.1",
         "12" to "5"
     )
+    val tabs = listOf("محاسبه‌گر", "تمرین")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showSteps by rememberSaveable { mutableStateOf(true) }
 
     EducationalPageScaffold(
         title = stringResource(R.string.compare_title),
         onBackClick = onBackClick,
         modifier = modifier
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("compare_list"),
-            contentPadding = PaddingValues(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TabRow(
+                selectedTabIndex = selectedTab.coerceIn(0, tabs.lastIndex),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(title, maxLines = 1) },
+                        modifier = Modifier.testTag("compare_tab_$index")
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTab) {
+                    0 -> LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("compare_list"),
+                        contentPadding = PaddingValues(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
             item(key = "header") {
                 EducationalSectionHeader(
                     title = stringResource(R.string.compare_title),
@@ -290,6 +317,28 @@ fun NumberComparisonScreen(
                             subtitle = "|${res.firstDisplay} - (${res.secondDisplay})| = ${res.absoluteDifference}",
                             modifier = Modifier.testTag("compare_diff_card")
                         )
+
+                        ShowStepsToggleChip(
+                            showSteps = showSteps,
+                            onToggle = { showSteps = !showSteps },
+                            testTag = "compare_show_steps_toggle"
+                        )
+                        val cmpSteps = buildList {
+                            add("دو عدد ${res.firstDisplay} و ${res.secondDisplay} را از نظر علامت بررسی می‌کنیم.")
+                            if (res.firstValue.signum() != res.secondValue.signum()) {
+                                add("عدد مثبت همیشه از صفر و عدد منفی بزرگ‌تر است و صفر از عدد منفی بزرگ‌تر است.")
+                            } else if (res.firstValue.signum() < 0) {
+                                add("برای دو عدد منفی، عددی که به صفر نزدیک‌تر است (قدر مطلق کوچک‌تر) بزرگ‌تر است.")
+                            } else {
+                                add("بخش صحیح و سپس ارقام اعشاری (دهم، صدم، ...) را از چپ به راست مقایسه می‌کنیم.")
+                            }
+                            add("نتیجه: ${res.firstDisplay} ${res.relation.symbol} ${res.secondDisplay} و اختلاف مطلق برابر ${res.absoluteDifference}.")
+                        }
+                        ReferenceStepsSummaryCard(
+                            visible = showSteps,
+                            title = "گام‌های مقایسه دو عدد",
+                            steps = cmpSteps
+                        )
                     }
                 }
             }
@@ -301,6 +350,14 @@ fun NumberComparisonScreen(
                     icon = Icons.Rounded.Lightbulb,
                     useSecondaryTone = true
                 )
+            }
+        }
+                    else -> SharedDynamicPracticeList(
+                        moduleKey = NumberComparisonPracticeTemplates.MODULE_KEY,
+                        templates = NumberComparisonPracticeTemplates.templates,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }

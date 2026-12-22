@@ -11,7 +11,7 @@ import com.r.m.f.r.feature.reference.divisibility.DivisibilityCatalog
 import com.r.m.f.r.feature.reference.geometry.GeometryCatalog
 import com.r.m.f.r.feature.reference.geometry.GeometryShapeType
 import com.r.m.f.r.feature.reference.units.MeasurementUnitsCatalog
-import com.r.m.f.r.navigation.LegacyNavigator
+import com.r.m.f.r.navigation.AppNavigator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -45,14 +45,15 @@ class Batch1ReferenceMigrationTest {
         ).forEach { refId ->
             assertEquals(refId, ReferenceSectionId.fromWireId(refId.wireId))
             assertEquals(refId, ReferenceSectionId.fromSectionId(refId.sectionId))
-            assertEquals(ReferenceSectionActivity::class.java, LegacyNavigator.targetActivityFor(refId.sectionId))
+            assertEquals(refId, AppNavigator.referenceSectionIdFor(refId.sectionId))
+            assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(refId.sectionId))
         }
         assertNull(ReferenceSectionId.fromWireId("unknown"))
         assertNull(ReferenceSectionId.fromWireId(null))
         assertNull(ReferenceSectionId.fromSectionId(SectionId.LEVEL_17))
-        assertEquals(level1::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_1))
-        assertEquals(level2::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_2))
-        assertEquals(level3::class.java, LegacyNavigator.fallbackActivityFor(SectionId.LEVEL_3))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_1))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_2))
+        assertNull(AppNavigator.learningModuleIdFor(SectionId.LEVEL_3))
     }
 
     @Test

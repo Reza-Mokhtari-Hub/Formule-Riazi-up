@@ -150,3 +150,175 @@ fun FractionCompareDiagram(
         }
     }
 }
+
+@Composable
+fun FractionNumberLineDiagram(
+    numerator: Int,
+    denominator: Int,
+    maxWhole: Int = 2,
+    label: String? = null,
+    modifier: Modifier = Modifier
+) {
+    if (denominator <= 0 || maxWhole <= 0) return
+    val safeDen = denominator.coerceIn(1, 12)
+    val safeMax = maxWhole.coerceIn(1, 4)
+    val value = (numerator.toFloat() / safeDen.toFloat()).coerceIn(0f, safeMax.toFloat())
+    val numberStyle = LocalNumberStyle.current
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val tickColor = MaterialTheme.colorScheme.outline
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (!label.isNullOrBlank()) label else "نمایش کسر روی محور اعداد",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                com.r.m.f.r.core.components.StackedFraction(
+                    numerator = numerator.toString(),
+                    denominator = safeDen.toString(),
+                    color = primaryColor
+                )
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                ) {
+                    val pad = 16.dp.toPx()
+                    val y = size.height * 0.56f
+                    val usable = (size.width - pad * 2f).coerceAtLeast(1f)
+                    drawLine(axisColor, Offset(pad, y), Offset(size.width - pad, y), strokeWidth = 2.dp.toPx())
+                    val totalTicks = safeMax * safeDen
+                    for (t in 0..totalTicks) {
+                        val x = pad + (t.toFloat() / totalTicks) * usable
+                        val isWhole = t % safeDen == 0
+                        val halfH = if (isWhole) 10.dp.toPx() else 5.dp.toPx()
+                        drawLine(
+                            color = if (isWhole) axisColor else tickColor,
+                            start = Offset(x, y - halfH),
+                            end = Offset(x, y + halfH),
+                            strokeWidth = if (isWhole) 2.2.dp.toPx() else 1.2.dp.toPx()
+                        )
+                    }
+                    val markerX = pad + (value / safeMax.toFloat()) * usable
+                    drawCircle(color = primaryColor, radius = 7.dp.toPx(), center = Offset(markerX, y))
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    for (w in 0..safeMax) {
+                        Text(
+                            text = NumberFormatter.formatInt(w, numberStyle),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FractionOfAmountDiagram(
+    numerator: Int,
+    denominator: Int,
+    totalAmount: Int,
+    label: String? = null,
+    modifier: Modifier = Modifier
+) {
+    if (denominator <= 0 || totalAmount <= 0) return
+    val safeDen = denominator.coerceIn(1, 12)
+    val safeNum = numerator.coerceIn(0, safeDen)
+    val perGroup = totalAmount / safeDen
+    val selectedTotal = perGroup * safeNum
+    val numberStyle = LocalNumberStyle.current
+    val filledColor = MaterialTheme.colorScheme.primary
+    val emptyColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (!label.isNullOrBlank()) label else "کسر از یک مقدار",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                com.r.m.f.r.core.components.MathTypeset(
+                    expression = "{frac:$safeNum|$safeDen} × $totalAmount = $selectedTotal",
+                    color = filledColor
+                )
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(34.dp)
+                ) {
+                    val gap = 4.dp.toPx()
+                    val totalGap = gap * (safeDen - 1)
+                    val segW = ((size.width - totalGap) / safeDen).coerceAtLeast(2f)
+                    val corner = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+                    for (i in 0 until safeDen) {
+                        val x = i * (segW + gap)
+                        drawRoundRect(
+                            color = if (i < safeNum) filledColor else emptyColor,
+                            topLeft = Offset(x, 0f),
+                            size = Size(segW, size.height),
+                            cornerRadius = corner
+                        )
+                        drawRoundRect(
+                            color = borderColor,
+                            topLeft = Offset(x, 0f),
+                            size = Size(segW, size.height),
+                            cornerRadius = corner,
+                            style = Stroke(width = 1.dp.toPx())
+                        )
+                    }
+                }
+            }
+            Text(
+                text = NumberFormatter.formatDigits(
+                    "هر قسمت = $totalAmount ÷ $safeDen = $perGroup ، پس $safeNum قسمت = $selectedTotal",
+                    numberStyle
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}

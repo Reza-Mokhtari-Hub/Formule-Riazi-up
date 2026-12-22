@@ -41,10 +41,9 @@ fun AboutAppDialog(
                 Image(
                     painter = painterResource(R.drawable.ic_launcher),
                     contentDescription = stringResource(R.string.app_logo_description),
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(56.dp)
-                        .padding(3.dp)
+                        .size(64.dp)
                         .clip(CircleShape)
                 )
             }

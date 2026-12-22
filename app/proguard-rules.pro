@@ -1,21 +1,25 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ==============================================================================
+# ProGuard / R8 Rules for فرمول ریاضی (Formule Riazi)
+# ==============================================================================
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve line numbers and file attributes for clear stack traces while hiding original source filenames.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Preserve Kotlin annotations & enum helper methods that R8 or runtime checks may inspect.
+-keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# AndroidX DataStore Preferences & Protobuf lite wire classes
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+
+# Keep Activity classes explicitly referenced from AndroidManifest / Intent filters
+-keep class com.r.m.f.r.feature.home.HomeActivity { *; }
+-keep class com.r.m.f.r.feature.settings.SettingsActivity { *; }
+-keep class com.r.m.f.r.feature.learning.LearningModuleActivity { *; }
+-keep class com.r.m.f.r.feature.reference.ReferenceSectionActivity { *; }

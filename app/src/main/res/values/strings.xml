@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="versionName">5.0</string>
-        <string name="app_logo_description">توضیحات لوگوی برنامه</string>
-        <string name="math_formula">فرمول ریاضی</string>
-        <string name="target_audience">مناسب برای دانش آموزان متوسطه اول و دبستان</string>
-
+    <string name="app_logo_description">لوگوی برنامه فرمول ریاضی</string>
     <string name="app_name">فرمول ریاضی</string>
-    <string name="action_search">جستجو</string>
-    <string name="search_hint">جستجو در فرمول‌ها...</string>
+    <string name="invalid_route_return_home">بازگشت به صفحه اصلی</string>
+    <string name="mistake_notebook_title">دفترچه اشتباهات</string>
     <string name="about_title">درباره برنامه</string>
     <string name="about_message">این برنامه شامل تمامی فرمول‌های ریاضی مورد نیاز شماست.\nطراح: رضا مختاری</string>
     <string name="ok">باشه</string>

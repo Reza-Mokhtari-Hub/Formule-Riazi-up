@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Premium Pink Educational Material 3 — Light semantic tokens (single source of truth matching Color.kt) -->
+    <!-- Premium Pink Educational Material 3 — Light theme tokens -->
     <color name="app_primary">#D81B60</color>
     <color name="app_on_primary">#FFFFFF</color>
     <color name="app_primary_container">#FAD1DE</color>
@@ -11,7 +11,6 @@
     <color name="app_on_secondary">#382000</color>
     <color name="app_secondary_container">#FFE6BF</color>
     <color name="app_on_secondary_container">#382000</color>
-    <color name="app_secondary_text">#7A4900</color>
 
     <color name="app_tertiary">#8C3B6C</color>
     <color name="app_on_tertiary">#FFFFFF</color>
@@ -33,73 +32,10 @@
 
     <color name="app_outline">#927A84</color>
     <color name="app_outline_variant">#E5CFD8</color>
-    <color name="app_divider">#EAD7DF</color>
     <color name="app_ripple">#24D81B60</color>
-
-    <color name="app_success">#287D4A</color>
-    <color name="app_on_success">#FFFFFF</color>
-    <color name="app_success_container">#D6F0E0</color>
-    <color name="app_on_success_container">#103820</color>
 
     <color name="app_error">#BA1A1A</color>
     <color name="app_on_error">#FFFFFF</color>
     <color name="app_error_container">#FFDAD6</color>
     <color name="app_on_error_container">#410002</color>
-
-    <color name="app_info">#0E6B7A</color>
-    <color name="app_on_info">#FFFFFF</color>
-    <color name="app_info_container">#D5EFF3</color>
-    <color name="app_on_info_container">#073C45</color>
-
-    <!-- Toolbar & Splash surfaces -->
-    <color name="app_toolbar_bg">#FFFFFF</color>
-    <color name="app_toolbar_fg">#2B1720</color>
-    <color name="app_toolbar_accent">#D81B60</color>
-    <color name="app_splash_start">#B81754</color>
-    <color name="app_splash_end">#D81B60</color>
-    <color name="app_splash_fg">#FFFFFF</color>
-
-    <!-- Harmonious educational badge families (WCAG AA verified >= 5.5:1) -->
-    <color name="badge_rose_bg">#FCE0EA</color>
-    <color name="badge_rose_fg">#A6144C</color>
-    <color name="badge_plum_bg">#F4DCEB</color>
-    <color name="badge_plum_fg">#6F2558</color>
-    <color name="badge_coral_bg">#FCE1E3</color>
-    <color name="badge_coral_fg">#A3323E</color>
-    <color name="badge_amber_bg">#FFECC9</color>
-    <color name="badge_amber_fg">#7A4900</color>
-    <color name="badge_teal_bg">#D8EFF2</color>
-    <color name="badge_teal_fg">#11616B</color>
-
-    <!-- Legacy aliases kept synchronized so no external reference breaks -->
-    <color name="background_color">@color/app_background</color>
-    <color name="primary_light">@color/app_primary</color>
-    <color name="onPrimary_light">@color/app_on_primary</color>
-    <color name="primaryContainer_light">@color/app_primary_container</color>
-    <color name="onPrimaryContainer_light">@color/app_on_primary_container</color>
-    <color name="secondary_light">@color/app_secondary</color>
-    <color name="onSecondary_light">@color/app_on_secondary</color>
-    <color name="secondaryContainer_light">@color/app_secondary_container</color>
-    <color name="onSecondaryContainer_light">@color/app_on_secondary_container</color>
-    <color name="background_light">@color/app_background</color>
-    <color name="onBackground_light">@color/app_on_background</color>
-    <color name="surface_light">@color/app_surface</color>
-    <color name="onSurface_light">@color/app_on_surface</color>
-    <color name="surfaceVariant_light">@color/app_surface_variant</color>
-    <color name="onSurfaceVariant_light">@color/app_on_surface_variant</color>
-
-    <color name="primary_dark">#FF8FB7</color>
-    <color name="onPrimary_dark">#4D1029</color>
-    <color name="primaryContainer_dark">#702A46</color>
-    <color name="onPrimaryContainer_dark">#FFD9E5</color>
-    <color name="secondary_dark">#FFD180</color>
-    <color name="onSecondary_dark">#422900</color>
-    <color name="secondaryContainer_dark">#5B411B</color>
-    <color name="onSecondaryContainer_dark">#FFE6BF</color>
-    <color name="background_dark">#181116</color>
-    <color name="onBackground_dark">#F6EAF0</color>
-    <color name="surface_dark">#21171D</color>
-    <color name="onSurface_dark">#F6EAF0</color>
-    <color name="surfaceVariant_dark">#45323C</color>
-    <color name="onSurfaceVariant_dark">#D0BFC8</color>
 </resources>
