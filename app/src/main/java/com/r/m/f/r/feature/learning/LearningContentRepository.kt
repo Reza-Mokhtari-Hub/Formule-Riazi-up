@@ -18,6 +18,8 @@ import com.r.m.f.r.feature.learning.content.PrimaryP7ToP12Content
 import com.r.m.f.r.feature.learning.content.RatioContent
 import com.r.m.f.r.feature.learning.content.SetsNumberSystemsContent
 import com.r.m.f.r.feature.learning.content.StatisticsProbabilityContent
+import com.r.m.f.r.feature.learning.content.GapFillG1ToG3Content
+import com.r.m.f.r.feature.learning.content.GapFillG4G5Content
 
 object LearningContentRepository {
 
@@ -58,7 +60,12 @@ object LearningContentRepository {
         LearningModuleId.MIDDLE_ROOTS_RATIONAL_POWERS to MiddleM7ToFnContent.rootsRationalPowers,
         LearningModuleId.MIDDLE_IRRATIONAL_REALS to MiddleM7ToFnContent.irrationalReals,
         LearningModuleId.MIDDLE_GEOMETRIC_PROOF to MiddleM7ToFnContent.geometricProof,
-        LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS to MiddleM7ToFnContent.functionsGraphs
+        LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS to MiddleM7ToFnContent.functionsGraphs,
+        LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS to GapFillG1ToG3Content.fractionsBeginners,
+        LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES to GapFillG1ToG3Content.volumeUnitCubes,
+        LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING to GapFillG1ToG3Content.problemSolvingReasoning,
+        LearningModuleId.MIDDLE_TRANSFORMATIONS to GapFillG4G5Content.transformations,
+        LearningModuleId.MIDDLE_COUNTING_PROB_EXT to GapFillG4G5Content.countingProbExt
     )
 
     fun getModule(id: LearningModuleId): EducationalModule =
@@ -101,6 +108,11 @@ object LearningContentRepository {
         MiddleM7ToFnContent.rootsRationalPowers,
         MiddleM7ToFnContent.irrationalReals,
         MiddleM7ToFnContent.geometricProof,
-        MiddleM7ToFnContent.functionsGraphs
+        MiddleM7ToFnContent.functionsGraphs,
+        GapFillG1ToG3Content.fractionsBeginners,
+        GapFillG1ToG3Content.volumeUnitCubes,
+        GapFillG1ToG3Content.problemSolvingReasoning,
+        GapFillG4G5Content.transformations,
+        GapFillG4G5Content.countingProbExt
     )
 }

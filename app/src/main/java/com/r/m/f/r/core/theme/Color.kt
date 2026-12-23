@@ -191,3 +191,62 @@ object CategorySwatches {
         darkContent = Color(0xFF8CD9E2)
     )
 }
+
+// -----------------------------------------------------------------------------
+// Phase 8: Grade-Band Accent Palettes (WCAG AA >= 4.5:1 in Light & Dark)
+// -----------------------------------------------------------------------------
+@Immutable
+data class GradeBandPalette(
+    val lightAccent: Color,
+    val lightOnAccent: Color,
+    val lightContainer: Color,
+    val lightOnContainer: Color,
+    val darkAccent: Color,
+    val darkOnAccent: Color,
+    val darkContainer: Color,
+    val darkOnContainer: Color
+) {
+    fun accent(isDark: Boolean): Color = if (isDark) darkAccent else lightAccent
+    fun onAccent(isDark: Boolean): Color = if (isDark) darkOnAccent else lightOnAccent
+    fun container(isDark: Boolean): Color = if (isDark) darkContainer else lightContainer
+    fun onContainer(isDark: Boolean): Color = if (isDark) darkOnContainer else lightOnContainer
+}
+
+object GradeBandPalettes {
+    // Grades 1–3: Warm Blossom Coral (playful, friendly, high contrast)
+    val EarlyPrimary = GradeBandPalette(
+        lightAccent = Color(0xFFC23B4B),
+        lightOnAccent = Color(0xFFFFFFFF),
+        lightContainer = Color(0xFFFFE2E5),
+        lightOnContainer = Color(0xFF5A111B),
+        darkAccent = Color(0xFFFFA6AE),
+        darkOnAccent = Color(0xFF4F1019),
+        darkContainer = Color(0xFF5D212A),
+        darkOnContainer = Color(0xFFFFE2E5)
+    )
+
+    // Grades 4–6: Calm Sky Teal (clarity, structure, focus)
+    val UpperPrimary = GradeBandPalette(
+        lightAccent = Color(0xFF0E6873),
+        lightOnAccent = Color(0xFFFFFFFF),
+        lightContainer = Color(0xFFD4EEF2),
+        lightOnContainer = Color(0xFF06383E),
+        darkAccent = Color(0xFF7FD6E0),
+        darkOnAccent = Color(0xFF00363C),
+        darkContainer = Color(0xFF16434A),
+        darkOnContainer = Color(0xFFD4EEF2)
+    )
+
+    // Grades 7–9: Focused Royal Plum (maturity, depth, precision)
+    val LowerSecondary = GradeBandPalette(
+        lightAccent = Color(0xFF6B3480),
+        lightOnAccent = Color(0xFFFFFFFF),
+        lightContainer = Color(0xFFF0DDF7),
+        lightOnContainer = Color(0xFF39114A),
+        darkAccent = Color(0xFFE0B4F2),
+        darkOnAccent = Color(0xFF3D1450),
+        darkContainer = Color(0xFF4A265B),
+        darkOnContainer = Color(0xFFF0DDF7)
+    )
+}
+

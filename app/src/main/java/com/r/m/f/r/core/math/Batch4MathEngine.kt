@@ -52,7 +52,8 @@ data class PrimeGameState(
     val currentNumber: Int = 2,
     val currentQuestionId: Int = 0,
     val answeredQuestionId: Int = -1,
-    val lastFeedback: AnswerFeedback? = null
+    val lastFeedback: AnswerFeedback? = null,
+    val isEasyMode: Boolean = false
 ) {
     val wrongCount: Int get() = (totalQuestions - correctCount).coerceAtLeast(0)
     val accuracyPercent: Int
@@ -87,18 +88,36 @@ object PrimeQuizEngine {
         return candidate
     }
 
-    fun startNewGame(random: Random = Random.Default): PrimeGameState {
+    fun startNewGame(
+        random: Random = Random.Default,
+        easyMode: Boolean = false
+    ): PrimeGameState {
         return PrimeGameState(
             phase = GamePhase.PLAYING,
             remainingSeconds = GAME_DURATION_SECONDS,
             score = 0,
             totalQuestions = 0,
             correctCount = 0,
-            currentNumber = nextQuestionNumber(previousNumber = null, random = random),
+            currentNumber = if (easyMode) nextEasyNumber(null, random) else nextQuestionNumber(previousNumber = null, random = random),
             currentQuestionId = 1,
             answeredQuestionId = -1,
-            lastFeedback = null
+            lastFeedback = null,
+            isEasyMode = easyMode
         )
+    }
+
+    private val easyPrimes: List<Int> = primesInRange.filter { it <= 50 }
+    private val easyComposites: List<Int> = compositesInRange.filter { it <= 50 }
+
+    private fun nextEasyNumber(previousNumber: Int?, random: Random): Int {
+        val pool = if (random.nextBoolean()) easyPrimes else easyComposites
+        var candidate = pool[random.nextInt(pool.size)]
+        if (pool.size > 1 && candidate == previousNumber) {
+            repeat(6) {
+                if (candidate == previousNumber) candidate = pool[random.nextInt(pool.size)]
+            }
+        }
+        return candidate
     }
 
     fun pauseGame(state: PrimeGameState): PrimeGameState =
@@ -135,15 +154,20 @@ object PrimeQuizEngine {
         val current = state.currentNumber
         val actuallyPrime = NumberTheoryEngine.isPrime(current.toLong())
         val isCorrect = chosenPrime == actuallyPrime
+        val penalty = if (state.isEasyMode) 0 else WRONG_ANSWER_PENALTY
         val newScore = if (isCorrect) {
             state.score + CORRECT_ANSWER_POINTS
         } else {
-            (state.score - WRONG_ANSWER_PENALTY).coerceAtLeast(0)
+            (state.score - penalty).coerceAtLeast(0)
         }
         val newCorrect = if (isCorrect) state.correctCount + 1 else state.correctCount
         val proof = if (!actuallyPrime) NumberTheoryEngine.findFirstNontrivialFactorPair(current.toLong()) else null
 
-        val nextNumber = nextQuestionNumber(previousNumber = current, random = random)
+        val nextNumber = if (state.isEasyMode) {
+            nextEasyNumber(previousNumber = current, random = random)
+        } else {
+            nextQuestionNumber(previousNumber = current, random = random)
+        }
         return state.copy(
             score = newScore,
             totalQuestions = state.totalQuestions + 1,

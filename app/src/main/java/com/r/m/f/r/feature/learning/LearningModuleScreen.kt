@@ -118,6 +118,11 @@ import com.r.m.f.r.feature.learning.tools.SetsNumberSystemsExtraTools
 import com.r.m.f.r.feature.learning.tools.SetsNumberSystemsToolCard
 import com.r.m.f.r.feature.learning.tools.StatisticsProbabilityExtraTools
 import com.r.m.f.r.feature.learning.tools.StatisticsProbabilityToolCard
+import com.r.m.f.r.feature.learning.tools.GapFillG1FractionsTools
+import com.r.m.f.r.feature.learning.tools.GapFillG2VolumeTools
+import com.r.m.f.r.feature.learning.tools.GapFillG3ReasoningTools
+import com.r.m.f.r.feature.learning.tools.GapFillG4TransformationsTools
+import com.r.m.f.r.feature.learning.tools.GapFillG5CountingTools
 import com.r.m.f.r.navigation.AppNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -626,6 +631,11 @@ fun LearningModuleScreen(
                                     LearningModuleId.MIDDLE_IRRATIONAL_REALS -> MiddleM11RealsTools()
                                     LearningModuleId.MIDDLE_GEOMETRIC_PROOF -> MiddleM12ProofTools()
                                     LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS -> MiddleFnFunctionsTools()
+                                    LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS -> GapFillG1FractionsTools()
+                                    LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES -> GapFillG2VolumeTools()
+                                    LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING -> GapFillG3ReasoningTools()
+                                    LearningModuleId.MIDDLE_TRANSFORMATIONS -> GapFillG4TransformationsTools()
+                                    LearningModuleId.MIDDLE_COUNTING_PROB_EXT -> GapFillG5CountingTools()
                                 }
                             }
                             item(key = "tool_remember") {
@@ -866,6 +876,11 @@ private fun sectionIdForModule(moduleId: LearningModuleId): SectionId = when (mo
     LearningModuleId.MIDDLE_IRRATIONAL_REALS -> SectionId.LEVEL_51
     LearningModuleId.MIDDLE_GEOMETRIC_PROOF -> SectionId.LEVEL_52
     LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS -> SectionId.LEVEL_53
+    LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS -> SectionId.LEVEL_54
+    LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES -> SectionId.LEVEL_55
+    LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING -> SectionId.LEVEL_56
+    LearningModuleId.MIDDLE_TRANSFORMATIONS -> SectionId.LEVEL_57
+    LearningModuleId.MIDDLE_COUNTING_PROB_EXT -> SectionId.LEVEL_58
 }
 
 @Composable

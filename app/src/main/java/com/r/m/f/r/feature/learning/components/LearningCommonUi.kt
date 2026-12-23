@@ -148,6 +148,14 @@ fun RenderVisualSpec(visual: VisualSpec) {
             SolidShapeDiagram(visual)
         is VisualSpec.DualLineSystemSpec ->
             DualLineSystemDiagram(visual)
+        is VisualSpec.PizzaFractionSpec ->
+            PizzaFractionDiagram(visual)
+        is VisualSpec.UnitCubeCuboidSpec ->
+            UnitCubeCuboidDiagram(visual)
+        is VisualSpec.TransformPlaneSpec ->
+            TransformPlaneDiagram(visual)
+        is VisualSpec.TreeDiagramSpec ->
+            TreeDiagramView(visual)
     }
 }
 

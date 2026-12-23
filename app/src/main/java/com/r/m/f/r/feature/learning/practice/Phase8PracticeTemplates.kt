@@ -42,5 +42,10 @@ object Phase8PracticeTemplates {
         LearningModuleId.MIDDLE_IRRATIONAL_REALS -> MiddleM9ToM11Templates.m11Templates
         LearningModuleId.MIDDLE_GEOMETRIC_PROOF -> MiddleM12ToFnTemplates.m12Templates
         LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS -> MiddleM12ToFnTemplates.fnTemplates
+        LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS -> GapFillG1ToG3Templates.g1FractionsBeginnersTemplates
+        LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES -> GapFillG1ToG3Templates.g2VolumeUnitCubesTemplates
+        LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING -> GapFillG1ToG3Templates.g3ReasoningTemplates
+        LearningModuleId.MIDDLE_TRANSFORMATIONS -> GapFillG4G5Templates.g4TransformationsTemplates
+        LearningModuleId.MIDDLE_COUNTING_PROB_EXT -> GapFillG4G5Templates.g5CountingProbTemplates
     }
 }

@@ -88,7 +88,13 @@ enum class SectionId {
     LEVEL_50,
     LEVEL_51,
     LEVEL_52,
-    LEVEL_53;
+    LEVEL_53,
+    LEVEL_54,
+    LEVEL_55,
+    LEVEL_56,
+    LEVEL_57,
+    LEVEL_58,
+    LEVEL_59;
 
     companion object {
         fun fromWireName(name: String?): SectionId? =
@@ -158,7 +164,8 @@ data class MathSection(
     val grades: Set<Int>,
     val category: SectionCategory,
     val kind: SectionKind,
-    val sinceVersion: String
+    val sinceVersion: String,
+    val curriculumBadge: String? = null
 ) {
     val gradeRangeLabelFa: String
         get() {
@@ -168,12 +175,15 @@ data class MathSection(
             return if (min == max) "پایه $min" else "پایه $min تا $max"
         }
 
-    fun isNewInVersion(currentVersion: String): Boolean = sinceVersion == currentVersion
+    fun isNewInVersion(currentVersion: String = SectionCatalog.CURRENT_RELEASE_VERSION): Boolean =
+        sinceVersion == currentVersion
 }
 
 object SectionCatalog {
+    const val CURRENT_RELEASE_VERSION = "5.0"
+
     /**
-     * All 28 sections organized by Iranian school grades (1..9), category, kind, and sinceVersion.
+     * All sections organized by Iranian school grades (1..9), category, kind, and sinceVersion.
      * Styled using 5 cohesive Premium Pink Material 3 tonal families (Rose, Plum, Coral, Amber, Teal).
      */
     val allSections: List<MathSection> = listOf(
@@ -494,7 +504,7 @@ object SectionCatalog {
             grades = (1..2).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_30,
@@ -505,7 +515,7 @@ object SectionCatalog {
             grades = (1..3).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_31,
@@ -516,7 +526,7 @@ object SectionCatalog {
             grades = (2..5).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_32,
@@ -527,7 +537,7 @@ object SectionCatalog {
             grades = (1..4).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_33,
@@ -538,7 +548,7 @@ object SectionCatalog {
             grades = (2..5).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_34,
@@ -549,7 +559,7 @@ object SectionCatalog {
             grades = (1..5).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_35,
@@ -560,7 +570,7 @@ object SectionCatalog {
             grades = (1..6).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_36,
@@ -571,7 +581,7 @@ object SectionCatalog {
             grades = (3..6).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_37,
@@ -582,7 +592,7 @@ object SectionCatalog {
             grades = (3..6).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_38,
@@ -593,7 +603,7 @@ object SectionCatalog {
             grades = (2..6).toSet(),
             category = SectionCategory.STATISTICS_PROBABILITY,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_39,
@@ -604,7 +614,7 @@ object SectionCatalog {
             grades = (1..6).toSet(),
             category = SectionCategory.ALGEBRA_PATTERNS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_40,
@@ -615,18 +625,19 @@ object SectionCatalog {
             grades = (2..6).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_41,
-            title = "بردارها و جابه‌جایی",
+            title = "بردارها و جابه‌جایی (تکمیلی)",
             keywords = LearningContentRepository.getModule(LearningModuleId.MIDDLE_VECTORS).keywords,
             icon = Icons.AutoMirrored.Rounded.CompareArrows,
             swatch = CategorySwatches.Coral,
             grades = (7..8).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION,
+            curriculumBadge = "تکمیلی و چالش"
         ),
         MathSection(
             id = SectionId.LEVEL_42,
@@ -637,7 +648,7 @@ object SectionCatalog {
             grades = (8..9).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_43,
@@ -648,7 +659,7 @@ object SectionCatalog {
             grades = (7..8).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_44,
@@ -659,7 +670,7 @@ object SectionCatalog {
             grades = (8..9).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_45,
@@ -670,7 +681,7 @@ object SectionCatalog {
             grades = (7..9).toSet(),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_46,
@@ -681,7 +692,7 @@ object SectionCatalog {
             grades = (8..9).toSet(),
             category = SectionCategory.ALGEBRA_PATTERNS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_47,
@@ -692,7 +703,7 @@ object SectionCatalog {
             grades = setOf(9),
             category = SectionCategory.ALGEBRA_PATTERNS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_48,
@@ -703,7 +714,7 @@ object SectionCatalog {
             grades = setOf(9),
             category = SectionCategory.ALGEBRA_PATTERNS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_49,
@@ -714,7 +725,7 @@ object SectionCatalog {
             grades = setOf(9),
             category = SectionCategory.ALGEBRA_PATTERNS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_50,
@@ -725,7 +736,7 @@ object SectionCatalog {
             grades = (8..9).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_51,
@@ -736,7 +747,7 @@ object SectionCatalog {
             grades = (8..9).toSet(),
             category = SectionCategory.NUMBERS_OPERATIONS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_52,
@@ -747,7 +758,7 @@ object SectionCatalog {
             grades = setOf(9),
             category = SectionCategory.GEOMETRY_MEASUREMENT,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
         ),
         MathSection(
             id = SectionId.LEVEL_53,
@@ -758,7 +769,75 @@ object SectionCatalog {
             grades = setOf(9),
             category = SectionCategory.ALGEBRA_PATTERNS,
             kind = SectionKind.LEARNING,
-            sinceVersion = "6.0"
+            sinceVersion = CURRENT_RELEASE_VERSION
+        ),
+        MathSection(
+            id = SectionId.LEVEL_54,
+            title = "کسر برای شروع‌کننده‌ها",
+            keywords = LearningContentRepository.getModule(LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS).keywords,
+            icon = Icons.Rounded.PieChart,
+            swatch = CategorySwatches.Rose,
+            grades = (2..4).toSet(),
+            category = SectionCategory.NUMBERS_OPERATIONS,
+            kind = SectionKind.LEARNING,
+            sinceVersion = CURRENT_RELEASE_VERSION
+        ),
+        MathSection(
+            id = SectionId.LEVEL_55,
+            title = "حجم با مکعب‌های واحد",
+            keywords = LearningContentRepository.getModule(LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES).keywords,
+            icon = Icons.Rounded.GridView,
+            swatch = CategorySwatches.Teal,
+            grades = (5..6).toSet(),
+            category = SectionCategory.GEOMETRY_MEASUREMENT,
+            kind = SectionKind.LEARNING,
+            sinceVersion = CURRENT_RELEASE_VERSION
+        ),
+        MathSection(
+            id = SectionId.LEVEL_56,
+            title = "حل مسئله و استدلال",
+            keywords = LearningContentRepository.getModule(LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING).keywords,
+            icon = Icons.AutoMirrored.Rounded.CallSplit,
+            swatch = CategorySwatches.Plum,
+            grades = (7..9).toSet(),
+            category = SectionCategory.ALGEBRA_PATTERNS,
+            kind = SectionKind.LEARNING,
+            sinceVersion = CURRENT_RELEASE_VERSION
+        ),
+        MathSection(
+            id = SectionId.LEVEL_57,
+            title = "تبدیل‌های هندسی",
+            keywords = LearningContentRepository.getModule(LearningModuleId.MIDDLE_TRANSFORMATIONS).keywords,
+            icon = Icons.AutoMirrored.Rounded.CompareArrows,
+            swatch = CategorySwatches.Coral,
+            grades = (8..9).toSet(),
+            category = SectionCategory.GEOMETRY_MEASUREMENT,
+            kind = SectionKind.LEARNING,
+            sinceVersion = CURRENT_RELEASE_VERSION,
+            curriculumBadge = "تکمیلی"
+        ),
+        MathSection(
+            id = SectionId.LEVEL_58,
+            title = "شمارش و احتمال پیشرفته",
+            keywords = LearningContentRepository.getModule(LearningModuleId.MIDDLE_COUNTING_PROB_EXT).keywords,
+            icon = Icons.Rounded.AccountTree,
+            swatch = CategorySwatches.Amber,
+            grades = setOf(9),
+            category = SectionCategory.STATISTICS_PROBABILITY,
+            kind = SectionKind.LEARNING,
+            sinceVersion = CURRENT_RELEASE_VERSION,
+            curriculumBadge = "تکمیلی"
+        ),
+        MathSection(
+            id = SectionId.LEVEL_59,
+            title = "دفترچه فرمول‌های من",
+            keywords = listOf("فرمول", "دفترچه", "قانون", "مرور", "ستاره", "علاقه مندی", "خلاصه"),
+            icon = Icons.Rounded.Functions,
+            swatch = CategorySwatches.Rose,
+            grades = (1..9).toSet(),
+            category = SectionCategory.TOOLS,
+            kind = SectionKind.REFERENCE,
+            sinceVersion = CURRENT_RELEASE_VERSION
         )
     )
 
@@ -799,7 +878,12 @@ object SectionCatalog {
         SectionId.LEVEL_50 to LearningModuleId.MIDDLE_ROOTS_RATIONAL_POWERS,
         SectionId.LEVEL_51 to LearningModuleId.MIDDLE_IRRATIONAL_REALS,
         SectionId.LEVEL_52 to LearningModuleId.MIDDLE_GEOMETRIC_PROOF,
-        SectionId.LEVEL_53 to LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS
+        SectionId.LEVEL_53 to LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS,
+        SectionId.LEVEL_54 to LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS,
+        SectionId.LEVEL_55 to LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES,
+        SectionId.LEVEL_56 to LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING,
+        SectionId.LEVEL_57 to LearningModuleId.MIDDLE_TRANSFORMATIONS,
+        SectionId.LEVEL_58 to LearningModuleId.MIDDLE_COUNTING_PROB_EXT
     )
 
     private val allLessonHitsIndex: List<LessonSearchHit> by lazy {

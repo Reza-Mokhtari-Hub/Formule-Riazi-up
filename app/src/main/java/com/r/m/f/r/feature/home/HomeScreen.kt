@@ -228,6 +228,10 @@ fun HomeScreen(
                     )
                 }
 
+                item(span = { GridItemSpan(maxLineSpan) }, key = "phase7_quick_hub") {
+                    HomePhase7QuickHub(totalXp = uiState.totalXp)
+                }
+
                 if (!uiState.isSearching && !uiState.hasActiveFilter) {
                     uiState.lastOpenedSection?.let { lastSection ->
                         item(span = { GridItemSpan(maxLineSpan) }, key = "continue_card") {

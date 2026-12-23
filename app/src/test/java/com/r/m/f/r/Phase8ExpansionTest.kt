@@ -227,11 +227,11 @@ class Phase8ExpansionTest {
 
     @Test
     fun all28SectionsRouteAndSearchCleanlyWithUniqueIds() {
-        assertEquals(53, SectionCatalog.allSections.size)
-        assertEquals(53, SectionCatalog.allSections.map { it.id }.toSet().size)
+        assertEquals(59, SectionCatalog.allSections.size)
+        assertEquals(59, SectionCatalog.allSections.map { it.id }.toSet().size)
         assertEquals(12, SectionCatalog.allSections.count { it.sinceVersion == "4.0" })
-        assertEquals(25, SectionCatalog.allSections.count { it.sinceVersion == "6.0" })
-        assertEquals(37, LearningContentRepository.allModules().size)
+        assertEquals(31, SectionCatalog.allSections.count { it.sinceVersion == SectionCatalog.CURRENT_RELEASE_VERSION })
+        assertEquals(42, LearningContentRepository.allModules().size)
 
         listOf(
             SectionId.LEVEL_21 to "توان",

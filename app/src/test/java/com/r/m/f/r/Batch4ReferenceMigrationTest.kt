@@ -298,7 +298,7 @@ class Batch4ReferenceMigrationTest {
     // -------------------------------------------------------------------------
     @Test
     fun all28SectionsUseComposeWithUniqueAppNavigatorRoutes() {
-        assertEquals(53, SectionCatalog.allSections.size)
+        assertEquals(59, SectionCatalog.allSections.size)
         assertEquals(16, ReferenceSectionId.entries.size)
 
         // Every original section LEVEL_1..LEVEL_16 uses ReferenceSectionActivity
@@ -311,10 +311,17 @@ class Batch4ReferenceMigrationTest {
             assertEquals(ReferenceSectionActivity::class.java, AppNavigator.targetActivityFor(sectionId))
         }
 
-        // Every Phase 4 & Phase 8 section LEVEL_17..LEVEL_28 uses LearningModuleActivity
+        // Every learning section LEVEL_17..LEVEL_58 uses LearningModuleActivity; LEVEL_59 uses FormulaNotebookActivity
         SectionId.entries.drop(16).forEach { id ->
-            assertEquals(LearningModuleActivity::class.java, AppNavigator.targetActivityFor(id))
-            assertNotNull(AppNavigator.learningModuleIdFor(id))
+            if (id == SectionId.LEVEL_59) {
+                assertEquals(
+                    com.r.m.f.r.feature.notebook.FormulaNotebookActivity::class.java,
+                    AppNavigator.targetActivityFor(id)
+                )
+            } else {
+                assertEquals(LearningModuleActivity::class.java, AppNavigator.targetActivityFor(id))
+                assertNotNull(AppNavigator.learningModuleIdFor(id))
+            }
         }
 
         // Every section is findable by its own title in Search

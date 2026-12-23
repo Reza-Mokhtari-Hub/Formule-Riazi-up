@@ -311,7 +311,21 @@ object SectionProgressCalculator {
             SectionId.LEVEL_51 -> LearningModuleId.MIDDLE_IRRATIONAL_REALS
             SectionId.LEVEL_52 -> LearningModuleId.MIDDLE_GEOMETRIC_PROOF
             SectionId.LEVEL_53 -> LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS
+            SectionId.LEVEL_54 -> LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS
+            SectionId.LEVEL_55 -> LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES
+            SectionId.LEVEL_56 -> LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING
+            SectionId.LEVEL_57 -> LearningModuleId.MIDDLE_TRANSFORMATIONS
+            SectionId.LEVEL_58 -> LearningModuleId.MIDDLE_COUNTING_PROB_EXT
             else -> null
+        }
+        if (sectionId == SectionId.LEVEL_59) {
+            return SectionProgressMeta(
+                sectionId = sectionId,
+                moduleKey = "formula_notebook",
+                totalLessons = 0,
+                hasPractice = false,
+                hasQuiz = false
+            )
         }
         if (learningModuleId != null) {
             val module = LearningContentRepository.getModule(learningModuleId)

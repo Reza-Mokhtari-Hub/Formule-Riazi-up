@@ -528,6 +528,37 @@ object PracticeJsonCodec {
             "intersectY" to num(v.intersectY),
             "label" to str(v.label)
         )
+        is VisualSpec.PizzaFractionSpec -> obj(
+            "type" to str("PizzaFractionSpec"),
+            "slices" to num(v.slices),
+            "shaded" to num(v.shaded),
+            "isBar" to bool(v.isBar),
+            "label" to str(v.label)
+        )
+        is VisualSpec.UnitCubeCuboidSpec -> obj(
+            "type" to str("UnitCubeCuboidSpec"),
+            "length" to num(v.length),
+            "width" to num(v.width),
+            "height" to num(v.height),
+            "label" to str(v.label)
+        )
+        is VisualSpec.TransformPlaneSpec -> obj(
+            "type" to str("TransformPlaneSpec"),
+            "transformKind" to str(v.transformKind),
+            "px" to num(v.px),
+            "py" to num(v.py),
+            "qx" to num(v.qx),
+            "qy" to num(v.qy),
+            "label" to str(v.label)
+        )
+        is VisualSpec.TreeDiagramSpec -> obj(
+            "type" to str("TreeDiagramSpec"),
+            "branchA" to num(v.branchA),
+            "branchB" to num(v.branchB),
+            "labelA" to str(v.labelA),
+            "labelB" to str(v.labelB),
+            "caption" to str(v.caption)
+        )
     }
 
     private fun decodeVisualMap(map: Map<*, *>?): VisualSpec? {
@@ -850,6 +881,33 @@ object PracticeJsonCodec {
                 intersectX = asInt(map["intersectX"], 3),
                 intersectY = asInt(map["intersectY"], 2),
                 label = map["label"] as? String ?: ""
+            )
+            "PizzaFractionSpec" -> VisualSpec.PizzaFractionSpec(
+                slices = asInt(map["slices"], 4),
+                shaded = asInt(map["shaded"], 1),
+                isBar = map["isBar"] as? Boolean ?: false,
+                label = map["label"] as? String ?: ""
+            )
+            "UnitCubeCuboidSpec" -> VisualSpec.UnitCubeCuboidSpec(
+                length = asInt(map["length"], 3),
+                width = asInt(map["width"], 2),
+                height = asInt(map["height"], 2),
+                label = map["label"] as? String ?: ""
+            )
+            "TransformPlaneSpec" -> VisualSpec.TransformPlaneSpec(
+                transformKind = map["transformKind"] as? String ?: "translation",
+                px = asInt(map["px"], 1),
+                py = asInt(map["py"], 2),
+                qx = asInt(map["qx"], 3),
+                qy = asInt(map["qy"], 3),
+                label = map["label"] as? String ?: ""
+            )
+            "TreeDiagramSpec" -> VisualSpec.TreeDiagramSpec(
+                branchA = asInt(map["branchA"], 2),
+                branchB = asInt(map["branchB"], 3),
+                labelA = map["labelA"] as? String ?: "مرحله ۱",
+                labelB = map["labelB"] as? String ?: "مرحله ۲",
+                caption = map["caption"] as? String ?: ""
             )
             else -> null
         }

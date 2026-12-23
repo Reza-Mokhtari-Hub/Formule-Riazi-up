@@ -27,19 +27,26 @@ class Phase3HomeAndLessonPathTest {
 
     @Test
     fun all28SectionsHaveValidGradesCategoryKindAndVersionBadgeLogic() {
-        assertEquals(53, SectionCatalog.allSections.size)
+        assertEquals(59, SectionCatalog.allSections.size)
         SectionCatalog.allSections.forEach { section ->
             assertTrue("Empty grades for ${section.id}", section.grades.isNotEmpty())
             assertTrue("Grades out of 1..9 for ${section.id}: ${section.grades}", section.grades.all { it in 1..9 })
             assertTrue("Blank sinceVersion for ${section.id}", section.sinceVersion.isNotBlank())
             assertTrue("Empty gradeRangeLabelFa for ${section.id}", section.gradeRangeLabelFa.isNotBlank())
-            assertFalse(
-                "Older section ${section.id} (sinceVersion=${section.sinceVersion}) must not show New badge in 5.0",
-                section.isNewInVersion("5.0")
-            )
+            if (section.sinceVersion == SectionCatalog.CURRENT_RELEASE_VERSION) {
+                assertTrue(
+                    "Section ${section.id} introduced in ${SectionCatalog.CURRENT_RELEASE_VERSION} must show New badge",
+                    section.isNewInVersion()
+                )
+            } else {
+                assertFalse(
+                    "Older section ${section.id} (sinceVersion=${section.sinceVersion}) must not show New badge",
+                    section.isNewInVersion()
+                )
+            }
             assertTrue(section.isNewInVersion(section.sinceVersion))
         }
-        assertEquals(37, SectionCatalog.allSections.count { it.kind == SectionKind.LEARNING })
+        assertEquals(42, SectionCatalog.allSections.count { it.kind == SectionKind.LEARNING })
         assertEquals(1, SectionCatalog.allSections.count { it.kind == SectionKind.GAME })
     }
 
@@ -85,7 +92,7 @@ class Phase3HomeAndLessonPathTest {
         // Clear restores all 28
         vm.clearAllFilters()
         assertFalse(vm.uiState.value.hasActiveFilter)
-        assertEquals(53, vm.uiState.value.sections.size)
+        assertEquals(59, vm.uiState.value.sections.size)
         assertTrue(vm.uiState.value.lessonHits.isEmpty())
     }
 

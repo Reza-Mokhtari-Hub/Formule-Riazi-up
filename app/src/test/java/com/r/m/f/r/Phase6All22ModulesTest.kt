@@ -259,12 +259,12 @@ class Phase6All22ModulesTest {
     @Test
     fun all22NewSectionsHaveV6BadgeAndMatchingGradeFilters() {
         val byId = SectionCatalog.allSections.associateBy { it.id }
-        val newIds = SectionId.entries.filter { it.ordinal >= SectionId.LEVEL_32.ordinal }
+        val newIds = SectionId.entries.filter { it.ordinal in SectionId.LEVEL_32.ordinal..SectionId.LEVEL_53.ordinal }
         assertEquals(22, newIds.size)
         newIds.forEach { id ->
             val section = byId.getValue(id)
-            assertEquals("6.0", section.sinceVersion)
-            assertTrue(section.isNewInVersion("6.0"))
+            assertEquals(SectionCatalog.CURRENT_RELEASE_VERSION, section.sinceVersion)
+            assertTrue(section.isNewInVersion(SectionCatalog.CURRENT_RELEASE_VERSION))
             assertTrue(section.grades.all { it in 1..9 })
         }
         assertTrue(GradeFilter.Band1To3.matches(byId.getValue(SectionId.LEVEL_32).grades, studentGrade = 2))

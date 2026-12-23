@@ -64,8 +64,8 @@ class FinalPhaseV5Test {
         assertEquals(13, BuildConfig.VERSION_CODE)
         assertEquals("com.r.m.f.r", BuildConfig.APPLICATION_ID)
 
-        assertEquals(53, SectionCatalog.allSections.size)
-        assertEquals(53, SectionCatalog.allSections.map { it.id }.toSet().size)
+        assertEquals(59, SectionCatalog.allSections.size)
+        assertEquals(59, SectionCatalog.allSections.map { it.id }.toSet().size)
 
         val byId = SectionCatalog.allSections.associateBy { it.id }
         assertEquals("قانون بخش‌پذیری", byId[SectionId.LEVEL_2]?.title)
@@ -321,7 +321,7 @@ class FinalPhaseV5Test {
             moduleId.wireId to Phase8PracticeTemplates.templatesFor(moduleId)
         }
 
-        assertEquals(40, allModules.size)
+        assertEquals(45, allModules.size)
 
         val totalTemplates = allModules.sumOf { it.second.size }
         assertTrue("Expected at least 450 total templates, found $totalTemplates", totalTemplates >= 450)

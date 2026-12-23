@@ -187,6 +187,21 @@ class ThemeContrastAuditTest {
     }
 
     @Test
+    fun gradeBandPalettesMeetWcagAaInLightAndDarkModes() {
+        val bands = listOf(
+            "EarlyPrimary" to com.r.m.f.r.core.theme.GradeBandPalettes.EarlyPrimary,
+            "UpperPrimary" to com.r.m.f.r.core.theme.GradeBandPalettes.UpperPrimary,
+            "LowerSecondary" to com.r.m.f.r.core.theme.GradeBandPalettes.LowerSecondary
+        )
+        bands.forEach { (name, band) ->
+            assertContrast("Light $name accent/onAccent", band.lightOnAccent, band.lightAccent)
+            assertContrast("Light $name container/onContainer", band.lightOnContainer, band.lightContainer)
+            assertContrast("Dark $name accent/onAccent", band.darkOnAccent, band.darkAccent)
+            assertContrast("Dark $name container/onContainer", band.darkOnContainer, band.darkContainer)
+        }
+    }
+
+    @Test
     fun xmlColorsStaySynchronizedWithComposeTokens() {
         val res = resDir()
         val lightXml = parseColorXml(File(res, "values/colors.xml"))

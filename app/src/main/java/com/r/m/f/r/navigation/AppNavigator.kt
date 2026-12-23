@@ -9,10 +9,13 @@ import com.r.m.f.r.R
 import com.r.m.f.r.feature.home.SectionId
 import com.r.m.f.r.feature.learning.LearningModuleActivity
 import com.r.m.f.r.feature.learning.LearningModuleId
+import com.r.m.f.r.feature.games.GamesHubActivity
+import com.r.m.f.r.feature.notebook.FormulaNotebookActivity
 import com.r.m.f.r.feature.practice.MistakeNotebookActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionActivity
 import com.r.m.f.r.feature.reference.ReferenceSectionId
 import com.r.m.f.r.feature.settings.SettingsActivity
+import com.r.m.f.r.feature.treasure.TreasureActivity
 
 /**
  * Type-safe navigation router from the Compose Home screen to:
@@ -64,10 +67,16 @@ object AppNavigator {
         SectionId.LEVEL_51 -> LearningModuleId.MIDDLE_IRRATIONAL_REALS
         SectionId.LEVEL_52 -> LearningModuleId.MIDDLE_GEOMETRIC_PROOF
         SectionId.LEVEL_53 -> LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS
+        SectionId.LEVEL_54 -> LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS
+        SectionId.LEVEL_55 -> LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES
+        SectionId.LEVEL_56 -> LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING
+        SectionId.LEVEL_57 -> LearningModuleId.MIDDLE_TRANSFORMATIONS
+        SectionId.LEVEL_58 -> LearningModuleId.MIDDLE_COUNTING_PROB_EXT
         else -> null
     }
 
     fun targetActivityFor(sectionId: SectionId): Class<out Activity> = when {
+        sectionId == SectionId.LEVEL_59 -> FormulaNotebookActivity::class.java
         referenceSectionIdFor(sectionId) != null -> ReferenceSectionActivity::class.java
         learningModuleIdFor(sectionId) != null -> LearningModuleActivity::class.java
         else -> error("Unmapped SectionId: $sectionId")
@@ -78,6 +87,9 @@ object AppNavigator {
         sectionId: SectionId,
         startLessonId: String? = null
     ): Intent? {
+        if (sectionId == SectionId.LEVEL_59) {
+            return Intent(context, FormulaNotebookActivity::class.java)
+        }
         referenceSectionIdFor(sectionId)?.let { refId ->
             return ReferenceSectionActivity.createIntent(context, refId)
         }
@@ -104,6 +116,15 @@ object AppNavigator {
 
     fun openMistakeNotebook(context: Context): Boolean =
         startSafely(context, MistakeNotebookActivity.createIntent(context))
+
+    fun openFormulaNotebook(context: Context): Boolean =
+        startSafely(context, Intent(context, FormulaNotebookActivity::class.java))
+
+    fun openTreasure(context: Context): Boolean =
+        startSafely(context, Intent(context, TreasureActivity::class.java))
+
+    fun openGamesHub(context: Context, initialGameKey: String? = null): Boolean =
+        startSafely(context, GamesHubActivity.createIntent(context, initialGameKey))
 
     private fun startSafely(context: Context, intent: Intent): Boolean {
         return try {

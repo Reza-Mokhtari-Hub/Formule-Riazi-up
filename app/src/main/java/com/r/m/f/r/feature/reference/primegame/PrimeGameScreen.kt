@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.r.m.f.r.R
 import com.r.m.f.r.core.components.EducationalContentCard
 import com.r.m.f.r.core.components.EducationalHintCard
@@ -70,6 +71,17 @@ import com.r.m.f.r.core.math.PrimeQuizEngine
 import com.r.m.f.r.core.settings.NumberFormatter
 import com.r.m.f.r.core.theme.LocalNumberStyle
 import com.r.m.f.r.core.theme.LocalSemanticColors
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalView
+import com.r.m.f.r.core.feedback.HapticFeedbackHelper
+import com.r.m.f.r.core.feedback.ShareHelper
+import com.r.m.f.r.core.feedback.SoundSynthEngine
+import com.r.m.f.r.core.gamification.GamificationRepository
+import com.r.m.f.r.core.settings.SettingsRepository
 import com.r.m.f.r.core.theme.MathFontFamily
 import kotlinx.coroutines.delay
 
@@ -79,11 +91,18 @@ fun PrimeGameScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
     val numberStyle = LocalNumberStyle.current
     val semantic = LocalSemanticColors.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val gamificationRepo = remember(context) { GamificationRepository(context) }
+    val settingsRepo = remember(context) { SettingsRepository.getInstance(context) }
+    val settings by settingsRepo.settings.collectAsStateWithLifecycle()
 
     var gameState by remember { mutableStateOf(PrimeGameState()) }
+    var easyMode by remember { mutableStateOf(true) }
+    var highScore by remember { mutableIntStateOf(gamificationRepo.getGameHighScore("prime")) }
+    var showExitConfirm by remember { mutableStateOf(false) }
 
     // Pause automatically when leaving the screen so the timer never ticks in background
     DisposableEffect(lifecycleOwner) {
@@ -105,26 +124,58 @@ fun PrimeGameScreen(
                 delay(1000L)
                 gameState = PrimeQuizEngine.tickSecond(gameState)
             }
+        } else if (gameState.phase == GamePhase.FINISHED && gameState.totalQuestions > 0) {
+            gamificationRepo.recordGameResult(
+                gameKey = "prime",
+                score = gameState.score,
+                isHardWin = !gameState.isEasyMode && gameState.score > 0
+            )
+            highScore = gamificationRepo.getGameHighScore("prime")
+            SoundSynthEngine.play(SoundSynthEngine.SoundCue.WIN, settings.soundEnabled)
         }
     }
 
+    fun requestExit() {
+        if (gameState.phase == GamePhase.PLAYING || gameState.phase == GamePhase.PAUSED) {
+            gameState = PrimeQuizEngine.pauseGame(gameState)
+            showExitConfirm = true
+        } else {
+            onBackClick()
+        }
+    }
+
+    BackHandler(enabled = gameState.phase == GamePhase.PLAYING || gameState.phase == GamePhase.PAUSED) {
+        requestExit()
+    }
+
+    if (showExitConfirm) {
+        AlertDialog(
+            onDismissRequest = { showExitConfirm = false },
+            title = { Text("خروج از بازی؟") },
+            text = { Text("اگر الان خارج شوی، امتیاز این دست ثبت نمی‌شود. مطمئنی؟") },
+            confirmButton = {
+                TextButton(onClick = { showExitConfirm = false; onBackClick() }) {
+                    Text("بله، خروج")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExitConfirm = false }) {
+                    Text("ادامه بازی")
+                }
+            }
+        )
+    }
+
     fun shareScore() {
-        val shareText = "امتیاز من در بازی فرمول ریاضی: ${gameState.score} از ${gameState.totalQuestions} سوال (دقت ${gameState.accuracyPercent}٪)!\nدانلود برنامه از مایکت: https://myket.ir/app/com.r.m.f.r"
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareText)
-        }
-        runCatching {
-            context.startActivity(Intent.createChooser(intent, "اشتراک‌گذاری با"))
-        }
+        ShareHelper.shareText(
+            context = context,
+            message = "امتیاز من در بازی عدد اول یا مرکب: ${gameState.score} از ${gameState.totalQuestions} سؤال (دقت ${gameState.accuracyPercent}٪)!"
+        )
     }
 
     EducationalPageScaffold(
         title = stringResource(R.string.game_title),
-        onBackClick = {
-            gameState = PrimeQuizEngine.pauseGame(gameState)
-            onBackClick()
-        },
+        onBackClick = { requestExit() },
         modifier = modifier
     ) {
         LazyColumn(
@@ -150,31 +201,49 @@ fun PrimeGameScreen(
                 ) { phase ->
                     when (phase) {
                         GamePhase.READY -> ReadyCard(
-                            onStart = { gameState = PrimeQuizEngine.startNewGame() }
+                            easyMode = easyMode,
+                            highScore = highScore,
+                            onModeChange = { easyMode = it },
+                            onStart = {
+                                gameState = PrimeQuizEngine.startNewGame(easyMode = easyMode)
+                                SoundSynthEngine.play(SoundSynthEngine.SoundCue.CLICK, settings.soundEnabled)
+                            }
                         )
 
                         GamePhase.PLAYING -> PlayingSection(
                             state = gameState,
                             onAnswer = { questionId, chosenPrime ->
-                                gameState = PrimeQuizEngine.submitAnswer(
+                                val prev = gameState
+                                val next = PrimeQuizEngine.submitAnswer(
                                     state = gameState,
                                     questionId = questionId,
                                     chosenPrime = chosenPrime
                                 )
+                                gameState = next
+                                val fb = next.lastFeedback
+                                if (fb != null && next.totalQuestions > prev.totalQuestions) {
+                                    if (fb.wasCorrect) {
+                                        SoundSynthEngine.play(SoundSynthEngine.SoundCue.CORRECT, settings.soundEnabled)
+                                        HapticFeedbackHelper.success(view, settings.hapticsEnabled)
+                                    } else {
+                                        SoundSynthEngine.play(SoundSynthEngine.SoundCue.WRONG, settings.soundEnabled)
+                                        HapticFeedbackHelper.wrong(view, settings.hapticsEnabled)
+                                    }
+                                }
                             },
                             onPause = { gameState = PrimeQuizEngine.pauseGame(gameState) },
-                            onRestart = { gameState = PrimeQuizEngine.startNewGame() }
+                            onRestart = { gameState = PrimeQuizEngine.startNewGame(easyMode = easyMode) }
                         )
 
                         GamePhase.PAUSED -> PausedCard(
                             state = gameState,
                             onResume = { gameState = PrimeQuizEngine.resumeGame(gameState) },
-                            onRestart = { gameState = PrimeQuizEngine.startNewGame() }
+                            onRestart = { gameState = PrimeQuizEngine.startNewGame(easyMode = easyMode) }
                         )
 
                         GamePhase.FINISHED -> ResultCard(
                             state = gameState,
-                            onRestart = { gameState = PrimeQuizEngine.startNewGame() },
+                            onRestart = { gameState = PrimeQuizEngine.startNewGame(easyMode = easyMode) },
                             onShare = { shareScore() },
                             onExit = onBackClick
                         )
@@ -195,6 +264,7 @@ fun PrimeGameScreen(
                     gameState.lastFeedback?.let { fb ->
                         FeedbackBanner(
                             feedback = fb,
+                            isEasyMode = gameState.isEasyMode,
                             numberStyle = numberStyle,
                             successContainer = semantic.successContainer,
                             onSuccessContainer = semantic.onSuccessContainer,
@@ -210,6 +280,9 @@ fun PrimeGameScreen(
 
 @Composable
 private fun ReadyCard(
+    easyMode: Boolean,
+    highScore: Int,
+    onModeChange: (Boolean) -> Unit,
     onStart: () -> Unit
 ) {
     val numberStyle = LocalNumberStyle.current
@@ -228,8 +301,33 @@ private fun ReadyCard(
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center
             )
+            if (highScore > 0) {
+                Text(
+                    text = NumberFormatter.formatDigits("بهترین رکورد تو: $highScore امتیاز", numberStyle),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = easyMode,
+                    onClick = { onModeChange(true) },
+                    label = { Text("آسان (بدون نمره منفی)") },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                )
+                FilterChip(
+                    selected = !easyMode,
+                    onClick = { onModeChange(false) },
+                    label = { Text("سخت (−۲)") },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                )
+            }
             Text(
-                text = "در هر مرحله عددی بین ${NumberFormatter.formatInt(PrimeQuizEngine.MIN_NUMBER, numberStyle)} تا ${NumberFormatter.formatInt(PrimeQuizEngine.MAX_NUMBER, numberStyle)} نمایش داده می‌شود. اعداد اول و مرکب با احتمال متعادل انتخاب می‌شوند.",
+                text = if (easyMode) {
+                    "اعداد کوچک ۲ تا ۵۰ — پاسخ اشتباه نمره منفی ندارد!"
+                } else {
+                    "اعداد ۲ تا ۵۰۰ — پاسخ درست +۱ و پاسخ اشتباه −۲ امتیاز."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center
@@ -609,6 +707,7 @@ private fun ScoreStat(
 @Composable
 private fun FeedbackBanner(
     feedback: AnswerFeedback,
+    isEasyMode: Boolean,
     numberStyle: com.r.m.f.r.core.settings.NumberStyle,
     successContainer: androidx.compose.ui.graphics.Color,
     onSuccessContainer: androidx.compose.ui.graphics.Color,
@@ -650,7 +749,11 @@ private fun FeedbackBanner(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = if (feedback.wasCorrect) "آفرین! پاسخ درست بود (+1)" else "اشتباه شد (−2)",
+                    text = when {
+                        feedback.wasCorrect -> "آفرین! پاسخ درست بود (+1)"
+                        isEasyMode -> "دوباره تلاش کن! (بدون نمره منفی)"
+                        else -> "اشتباه شد (−2)"
+                    },
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = fg
                 )

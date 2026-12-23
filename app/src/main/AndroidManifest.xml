@@ -41,6 +41,21 @@
             android:name=".feature.practice.MistakeNotebookActivity"
             android:exported="false"
             android:theme="@style/Theme.FormulaRiazi" />
+
+        <activity
+            android:name=".feature.notebook.FormulaNotebookActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FormulaRiazi" />
+
+        <activity
+            android:name=".feature.treasure.TreasureActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FormulaRiazi" />
+
+        <activity
+            android:name=".feature.games.GamesHubActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FormulaRiazi" />
     </application>
 
 </manifest>

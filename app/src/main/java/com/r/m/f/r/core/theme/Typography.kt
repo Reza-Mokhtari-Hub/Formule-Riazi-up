@@ -97,3 +97,29 @@ val FormulaTypography = Typography(
         lineHeight = 15.sp
     )
 )
+
+enum class AgeBand {
+    EARLY_PRIMARY,   // Grades 1–3: larger readable sizes for early readers
+    UPPER_PRIMARY,   // Grades 4–6: balanced comfortable density
+    LOWER_SECONDARY  // Grades 7–9: crisp standard density
+}
+
+object AgeBandTypography {
+    fun typographyFor(band: AgeBand): Typography = when (band) {
+        AgeBand.EARLY_PRIMARY -> FormulaTypography.copy(
+            headlineMedium = FormulaTypography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 36.sp),
+            titleLarge = FormulaTypography.titleLarge.copy(fontSize = 22.sp, lineHeight = 30.sp),
+            titleMedium = FormulaTypography.titleMedium.copy(fontSize = 17.sp, lineHeight = 25.sp),
+            bodyLarge = FormulaTypography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 29.sp),
+            bodyMedium = FormulaTypography.bodyMedium.copy(fontSize = 16.sp, lineHeight = 26.sp),
+            labelLarge = FormulaTypography.labelLarge.copy(fontSize = 16.sp, lineHeight = 22.sp)
+        )
+        AgeBand.UPPER_PRIMARY -> FormulaTypography.copy(
+            bodyLarge = FormulaTypography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 26.sp),
+            bodyMedium = FormulaTypography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 24.sp),
+            labelLarge = FormulaTypography.labelLarge.copy(fontSize = 15.sp, lineHeight = 21.sp)
+        )
+        AgeBand.LOWER_SECONDARY -> FormulaTypography
+    }
+}
+

@@ -43,18 +43,40 @@ enum class LearningModuleId(val wireId: String) {
     MIDDLE_ROOTS_RATIONAL_POWERS("middle_roots_rational_powers"),
     MIDDLE_IRRATIONAL_REALS("middle_irrational_reals"),
     MIDDLE_GEOMETRIC_PROOF("middle_geometric_proof"),
-    MIDDLE_FUNCTIONS_GRAPHS("middle_functions_graphs");
+    MIDDLE_FUNCTIONS_GRAPHS("middle_functions_graphs"),
+    PRIMARY_FRACTIONS_BEGINNERS("primary_fractions_beginners"),
+    PRIMARY_VOLUME_UNIT_CUBES("primary_volume_unit_cubes"),
+    MIDDLE_PROBLEM_SOLVING_REASONING("middle_problem_solving_reasoning"),
+    MIDDLE_TRANSFORMATIONS("middle_transformations"),
+    MIDDLE_COUNTING_PROB_EXT("middle_counting_prob_ext");
 
     val isPhase8Module: Boolean
         get() = ordinal >= POWERS_ROOTS.ordinal
 
     val isPrimaryKidsModule: Boolean
-        get() = ordinal in PRIMARY_COUNTING_100.ordinal..PRIMARY_PROBLEM_SOLVING.ordinal
+        get() = this in PRIMARY_KIDS_MODULES
 
     val isPhase6V6Module: Boolean
         get() = ordinal >= PRIMARY_COUNTING_100.ordinal
 
     companion object {
+        private val PRIMARY_KIDS_MODULES: Set<LearningModuleId> = setOf(
+            PRIMARY_COUNTING_100,
+            PRIMARY_ADD_SUB,
+            PRIMARY_MULT_DIV,
+            PRIMARY_CLOCK_TIME_CALENDAR,
+            PRIMARY_MONEY_SHOPPING,
+            PRIMARY_SHAPES_SYMMETRY,
+            PRIMARY_MEASUREMENT_UNITS,
+            PRIMARY_PERIMETER_AREA_VOLUME,
+            PRIMARY_ROUNDING_ESTIMATION,
+            PRIMARY_CHARTS_DATA,
+            PRIMARY_PATTERNS,
+            PRIMARY_PROBLEM_SOLVING,
+            PRIMARY_FRACTIONS_BEGINNERS,
+            PRIMARY_VOLUME_UNIT_CUBES
+        )
+
         fun fromWireId(id: String?): LearningModuleId? =
             entries.firstOrNull { it.wireId == id }
     }
@@ -386,6 +408,37 @@ sealed interface VisualSpec {
         val intersectX: Int,
         val intersectY: Int,
         val label: String = ""
+    ) : VisualSpec
+
+    data class PizzaFractionSpec(
+        val slices: Int,
+        val shaded: Int,
+        val isBar: Boolean = false,
+        val label: String = ""
+    ) : VisualSpec
+
+    data class UnitCubeCuboidSpec(
+        val length: Int,
+        val width: Int,
+        val height: Int,
+        val label: String = ""
+    ) : VisualSpec
+
+    data class TransformPlaneSpec(
+        val transformKind: String,
+        val px: Int,
+        val py: Int,
+        val qx: Int,
+        val qy: Int,
+        val label: String = ""
+    ) : VisualSpec
+
+    data class TreeDiagramSpec(
+        val branchA: Int,
+        val branchB: Int,
+        val labelA: String = "مرحله ۱",
+        val labelB: String = "مرحله ۲",
+        val caption: String = ""
     ) : VisualSpec
 }
 

@@ -172,16 +172,68 @@
 
 ---
 
+## بروزرسانی نهایی نسخهٔ ۵.۰ (`versionCode 13`)
+
+در نسخهٔ منتشرنشدهٔ **۵.۰** (`versionName = "5.0"`, `versionCode = 13`)، اپلیکیشن با رعایت کامل قوانین آفلاین و صفر مجوز به **۵۹ بخش آموزشی** و **۴۲ ماژول یادگیری ساختاریافته** گسترش یافته است (همهٔ ۳۱ بخش جدید `LEVEL_29..LEVEL_59` دارای برچسب «جدید» بر پایهٔ ثابت `SectionCatalog.CURRENT_RELEASE_VERSION = "5.0"` هستند):
+
+- **۱۶ بخش مرجع/محاسباتی اصلی (`LEVEL_1..LEVEL_16`)**
+- **۱۲ بخش پایه و متوسطه (`LEVEL_17..LEVEL_28`)**
+- **۱۲ بخش دبستان (`LEVEL_29..LEVEL_40`)** + **۱۳ بخش متوسطه اول (`LEVEL_41..LEVEL_53`)**
+- **۶ بخش تکمیل شکاف (`LEVEL_54..LEVEL_59`):** کسر برای شروع‌کننده‌ها، حجم با مکعب‌های واحد، حل مسئله و استدلال، تبدیل‌های هندسی (تکمیلی)، شمارش و احتمال پیشرفته (تکمیلی) و **دفترچه فرمول‌های من** (`FormulaNotebookActivity`)
+- **گنجینهٔ من (`TreasureActivity`):** کاراکتر اصلی هندسی **«گل‌گوهر»**، تقویم جلالی آفلاین، پیوستگی روزانه با سپر هفتگی، حلقهٔ هدف روزانه، چالش روزانهٔ ۵سؤالی قطعی و **۳۲ نشان Canvas**
+- **سالن بازی‌ها (`GamesHubActivity`):** ۵ بازی جدید (جدول ضرب سریع، حافظهٔ کسر/اعشار/درصد، معمای ساخت عدد هدف، تیرانداز مختصات، معمای الگوها) با حالت آرام بدون تایمر و بدون امتیاز منفی، به‌همراه حالت آسان در بازی «اول یا مرکب»
+- **بهبودهای دسترس‌پذیری و طراحی (فاز ۸):** پالت‌های AA-Contrast برای سه بازهٔ سنی (`GradeBandPalettes`)، تایپوگرافی سه‌سطحی (`AgeBandTypography`)، صفحه‌کلید عددی بزرگ (`KidsNumericKeypad` ≥ `56.dp`) و تصویرسازی هندسی سرصفحه (`SectionHeaderArt`)
+
+### جدول مشخصات حرکت و انیمیشن (`MotionSpec`)
+| نوع انیمیشن | مدت‌زمان پایه | منحنی / فیزیک | کاهش حرکت سیستم (`ANIMATOR_DURATION_SCALE == 0`) |
+|---|---|---|---|
+| ریز-تعامل (`DURATION_MICRO_MS`) | `120 ms` | `FastOutSlowInEasing` | `snap()` / `0 ms` |
+| انتقال استاندارد (`DURATION_STANDARD_MS`) | `220 ms` | `FastOutSlowInEasing` | `snap()` / `0 ms` |
+| تأکید و باز شدن کارت (`DURATION_EMPHASIS_MS`) | `320 ms` | `Spring.DampingRatioNoBouncy` | `snap()` / `0 ms` |
+| جشن و کنفتی (`DURATION_CELEBRATION_MS`) | `900 ms` | `Spring.DampingRatioMediumBouncy` | غیرفعال / نمایش ایستا |
+
+### یادداشت اختیاری دربارهٔ Baseline Profile
+این پروژه در حال حاضر از R8 و `shrinkResources` برای بهینه‌سازی نسخهٔ انتشار (`5.8 MB`) استفاده می‌کند. در نسخه‌های آینده، می‌توانید یک ماژول اختیاری `:baselineprofile` (با کتابخانهٔ `androidx.benchmark:benchmark-macro-junit4`) برای مسیرهای پرتکرار (`HomeScreen` ← `LearningModuleScreen` ← `FormulaNotebookActivity`) تعریف کنید تا زمان شروع سرد روی دستگاه‌های Android 7+ بیشتر کاهش یابد. (در این محیط بدون امولاتور، فایل Baseline Profile تولید یا شبیه‌سازی نشده است.)
+
+### نتایج راستی‌آزمایی واقعی نسخهٔ ۵.۰
+- `testDebugUnitTest`: **۱۳۲ تست، ۰ ناموفق، ۰ خطا** (در ۲۴ فایل تست)
+- `lintDebug`: **۰ خطا، ۴۵ هشدار**
+- `assembleDebug`: موفق — `26 MB`
+- `assembleRelease` (بدون امضا، R8 فعال): موفق — `5.8 MB`
+- مجوزها در `AndroidManifest.xml`: **۰ مجوز**
+
+---
+
 ## طراح، مجوزها و منابع فونت
 
 - **طراح و توسعه‌دهنده:** رضا مختاری
-- **مجوز کد منبع (License):** هنوز فایل مجوز متن‌باز (`LICENSE`) توسط دارندهٔ حق نشر برای این مخزن تعیین و منتشر نشده است.
-- **فونت‌های همراه برنامه (SIL Open Font License 1.1):**
-  - **Vazirmatn** (اثر صابر راستی‌کردار) — تحت مجوز آزاد **SIL OFL 1.1**
-  - **JetBrains Mono** (اثر JetBrains) — تحت مجوز آزاد **SIL OFL 1.1**
+- **وضعیت مجوز کد منبع (`LICENSE`):** هیچ فایل `LICENSE` جدیدی ایجاد نشده است. گزینه‌های پیشنهادی برای دارندهٔ حق نشر:
+  1. **All Rights Reserved (Proprietary):** مناسب انتشار انحصاری تجاری در مایکت و حفظ تمام حقوق کد و محتوای آموزشی.
+  2. **Apache License 2.0:** مناسب متن‌باز کردن کد با حفظ حق ثبت اختراع و ذکر نام سازنده.
+  3. **MIT License:** ساده‌ترین مجوز آزاد با حداقل محدودیت.
+  *(توجه: فونت‌های Vazirmatn و JetBrains Mono مستقل از مجوز کد، تحت **SIL OFL 1.1** هستند.)*
+
+---
+
+## متن پیشنهادی توضیحات فروشگاه (مایکت)
+
+> **فرمول ریاضی — آموزش، ابزار و بازی ریاضی (اول تا نهم) | کاملاً آفلاین و بدون تبلیغات**
+>
+> با «فرمول ریاضی» یادگیری ریاضی از اول دبستان تا نهم متوسطه را ساده، تصویری و لذت‌بخش تجربه کنید!
+> تمام برنامه **۱۰۰٪ آفلاین**، **بدون هیچ مجوز اضافی** و **بدون تبلیغات** است.
+>
+> **امکانات کلیدی نسخه ۵.۰:**
+> - **۵۹ بخش آموزشی و مرجع** همراه **۴۲ ماژول درس و تمرین** با تصاویر برداری تعاملی و نمایش استاندارد فرمول‌ها (کسر پایه‌دار، توان، رادیکال، قدرمطلق و دستگاه معادلات)
+> - **دفترچه فرمول‌های من:** جستجو، فیلتر بر پایهٔ مقطع و موضوع، کپی سریع و نشانه‌گذاری فرمول‌های پرکاربرد
+> - **گنجینهٔ من و انگیزهٔ روزانه:** تقویم شمسی، هدف روزانه، سپر هفتگی پیوستگی، چالش روزانه و ۳۲ نشان افتخار
+> - **۶ بازی ریاضی جذاب:** جدول ضرب سریع، حافظهٔ کسر/اعشار/درصد، معمای ساخت عدد، تیرانداز مختصات، معمای الگوها و اول یا مرکب (با حالت آرام بدون امتیاز منفی)
+> - **دقت بالا و پشتیبانی کامل فارسی:** حالت روشن/تاریک، تنظیم اندازهٔ متن، انتخاب ارقام فارسی یا انگلیسی و ممیز ایرانی یا نقطه
+>
+> مناسب دانش‌آموزان اول تا نهم، اولیا و معلمان ریاضی.
 
 ---
 
 ## English Summary
 
-**Formule Riazi (`فرمول ریاضی`) 5.0** is an offline-first native Android mathematics learning and reference application (`com.r.m.f.r`) designed for elementary through 9th-grade students. Built purely on **Kotlin, Jetpack Compose, and Material 3** with `AppNavigator` routing and Android `SplashScreen` cold-start coordination, version `5.0` (`versionCode 13`) offers **28 interactive educational sections** (16 reference/tool modules + 12 structured learning modules). Key technical highlights include R8 release code & resource shrinking, non-blocking startup settings hydration, genuine multi-weight Vazirmatn & JetBrains Mono fonts (SIL OFL 1.1), Android 13+ monochrome adaptive icon support, DataStore backup/device-transfer rules, high-precision `BigDecimal`/`BigInteger`/rational math engines, and a shared parameterized `PracticeEngine` with **452+ non-repeating templates**.
+**Formule Riazi (`فرمول ریاضی`) 5.0** (`versionCode 13`) is a 100% offline, zero-permission native Android mathematics app (`com.r.m.f.r`) covering grades 1–9. Built with **Kotlin, Jetpack Compose, and Material 3**, it includes **59 sections** (16 reference/tool sections, 42 structured learning modules, and the dynamic Formula Notebook), a custom `MathTypeset` renderer, `BigDecimal`/`BigInteger` math engines, **«گنجینهٔ من»** gamification (Jalali calendar, streak shield, deterministic daily challenge, 32 Canvas badges), **6 math games** (including Easy/relaxed no-penalty modes), WCAG AA grade-band palettes, reduced-motion-aware `MotionSpec`, **132 passing unit tests**, **0 lint errors**, and a **5.8 MB** R8-shrunk unsigned release APK.
+

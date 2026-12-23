@@ -64,7 +64,7 @@ class HomeCatalogAndSearchTest {
             "نمودارهای دبستانی و داده",
             "الگوهای تصویری و عددی دبستان",
             "حل مسئله و راهبردها",
-            "بردارها و جابه‌جایی",
+            "بردارها و جابه‌جایی (تکمیلی)",
             "هم‌نهشتی و تشابه مثلث‌ها",
             "چندضلعی‌ها و زوایا",
             "دایره و زاویه‌های دایره",
@@ -76,14 +76,20 @@ class HomeCatalogAndSearchTest {
             "ریشه‌گیری، توان‌های گویا و مقایسه",
             "اعداد گنگ و اعداد حقیقی",
             "استدلال هندسی و اثبات",
-            "توابع مقدماتی و گراف"
+            "توابع مقدماتی و گراف",
+            "کسر برای شروع‌کننده‌ها",
+            "حجم با مکعب‌های واحد",
+            "حل مسئله و استدلال",
+            "تبدیل‌های هندسی",
+            "شمارش و احتمال پیشرفته",
+            "دفترچه فرمول‌های من"
         )
-        assertEquals(53, SectionCatalog.allSections.size)
+        assertEquals(59, SectionCatalog.allSections.size)
         val allTitles = SectionCatalog.allSections.map { it.title }
         assertEquals(expectedOriginal + expectedNew + expectedV6, allTitles)
         assertEquals(16, SectionCatalog.allSections.count { it.sinceVersion == "1.0" })
         assertEquals(12, SectionCatalog.allSections.count { it.sinceVersion == "4.0" })
-        assertEquals(25, SectionCatalog.allSections.count { it.sinceVersion == "6.0" })
+        assertEquals(31, SectionCatalog.allSections.count { it.sinceVersion == SectionCatalog.CURRENT_RELEASE_VERSION })
     }
 
     @Test
@@ -141,9 +147,15 @@ class HomeCatalogAndSearchTest {
             SectionId.LEVEL_50 to LearningModuleActivity::class.java,
             SectionId.LEVEL_51 to LearningModuleActivity::class.java,
             SectionId.LEVEL_52 to LearningModuleActivity::class.java,
-            SectionId.LEVEL_53 to LearningModuleActivity::class.java
+            SectionId.LEVEL_53 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_54 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_55 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_56 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_57 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_58 to LearningModuleActivity::class.java,
+            SectionId.LEVEL_59 to com.r.m.f.r.feature.notebook.FormulaNotebookActivity::class.java
         )
-        assertEquals(53, SectionId.entries.size)
+        assertEquals(59, SectionId.entries.size)
         expectedTargets.forEach { (id, targetClass) ->
             assertEquals(targetClass, AppNavigator.targetActivityFor(id))
         }
@@ -202,6 +214,11 @@ class HomeCatalogAndSearchTest {
         assertEquals(LearningModuleId.MIDDLE_IRRATIONAL_REALS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_51))
         assertEquals(LearningModuleId.MIDDLE_GEOMETRIC_PROOF, AppNavigator.learningModuleIdFor(SectionId.LEVEL_52))
         assertEquals(LearningModuleId.MIDDLE_FUNCTIONS_GRAPHS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_53))
+        assertEquals(LearningModuleId.PRIMARY_FRACTIONS_BEGINNERS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_54))
+        assertEquals(LearningModuleId.PRIMARY_VOLUME_UNIT_CUBES, AppNavigator.learningModuleIdFor(SectionId.LEVEL_55))
+        assertEquals(LearningModuleId.MIDDLE_PROBLEM_SOLVING_REASONING, AppNavigator.learningModuleIdFor(SectionId.LEVEL_56))
+        assertEquals(LearningModuleId.MIDDLE_TRANSFORMATIONS, AppNavigator.learningModuleIdFor(SectionId.LEVEL_57))
+        assertEquals(LearningModuleId.MIDDLE_COUNTING_PROB_EXT, AppNavigator.learningModuleIdFor(SectionId.LEVEL_58))
     }
 
     @Test
@@ -240,8 +257,8 @@ class HomeCatalogAndSearchTest {
 
         vm.clearSearch()
         assertEquals("", vm.uiState.value.searchQuery)
-        assertEquals(53, vm.uiState.value.sections.size)
-        assertEquals("۵۳", SearchNormalizer.toPersianDigits(vm.uiState.value.sections.size))
+        assertEquals(59, vm.uiState.value.sections.size)
+        assertEquals("۵۹", SearchNormalizer.toPersianDigits(vm.uiState.value.sections.size))
     }
 
     @Test
